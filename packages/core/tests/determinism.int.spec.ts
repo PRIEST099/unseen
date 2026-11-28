@@ -70,6 +70,7 @@ function normalise(a: RawAudit): Record<string, unknown> {
     })),
     textNodeStyles: rekey(a.textNodeStyles),
     elementCursorStyles: rekey(a.elementCursorStyles),
+    elementPointerTargets: a.elementPointerTargets === undefined ? undefined : rekey(a.elementPointerTargets),
     imgAltAttributes: rekey(a.imgAltAttributes),
     imgSrcAttributes: rekey(a.imgSrcAttributes),
     domNodes: rekey(

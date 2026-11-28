@@ -133,7 +133,7 @@ for (const [name, first] of [
   })
 }
 
-// Finding 7 (run 19b): a dialog that closes on Escape is not a Cursed Loop (hauntings.md §5).
+// Finding 7 (run 19b): a dialog that closes on Escape is not a Cursed Loop (hauntings.md ï¿½5).
 for (const name of ['escape-removes-dialog.html', 'escape-hides-dialog.html']) {
   test(`finding 7: ${name} (closes on Escape) is escapable and the walk goes on`, async () => {
     await withPage(pool, `${pages.baseUrl}/${name}`, async (page) => {
@@ -212,5 +212,39 @@ test('finding 10: a navigation during the walk ends it with navigated', async ()
     expect(r.trapDetected).toBe(false)
     expect(r.stepCapReached).toBe(false)
     expect(r.steps.length).toBeLessThanOrEqual(2)
+  })
+})
+
+// Run 53b, item 1: the descendant read does not force :focus-within unless focus cannot come back.
+test('run 53b: a :focus-within submenu link with its indicator on a child span still gets its descendant look, and Tab moves on', async () => {
+  await withPage(pool, `${pages.baseUrl}/focus-within-menu-span.html`, async (page) => {
+    const r = await walkTabs(page)
+    const labels = await stepLabels(page, r.steps.map((s) => s.backendDOMNodeId))
+    expect(labels).toEqual(['menu', 's1', 's2', 'end'])
+    expect(r.endReason).toBe('body')
+    for (const i of [1, 2]) {
+      const d = r.steps[i]!.focusSnapshot.descendants
+      expect(d).toHaveLength(1)
+      expect(d![0]!.before['outline-style']).toBe('none')
+      expect(d![0]!.after['outline-style']).toBe('solid')
+      expect(d![0]!.renderedAfter).toBe(true)
+    }
+  })
+})
+
+// Run 53b, item 1: performance guard, close to a real site with a long walk.
+test('run 53b: a 170-link page with nested links and 4,500 other nodes walks in under 20 s', async () => {
+  test.setTimeout(60_000)
+  const nest = (inner: string): string => '<div>'.repeat(18) + inner + '</div>'.repeat(18)
+  const link = (i: number): string =>
+    nest(`<a href="#l${i}"><span>one ${i}</span><span>two</span><svg width="8" height="8"><rect width="8" height="8"/></svg></a>`)
+  const html = `<!doctype html><html lang="en"><head><title>perf</title></head><body><main><h1>Perf</h1>${Array.from({ length: 170 }, (_, i) => link(i)).join('')}${'<p>filler</p>'.repeat(4500)}</main></body></html>`
+  await withPage(pool, `${pages.baseUrl}/focus-within-menu.html`, async (page) => {
+    await page.setContent(html)
+    const started = Date.now()
+    const { walk } = await walkTabsWithErrors(page)
+    const elapsed = Date.now() - started
+    expect(walk.steps.length).toBeGreaterThanOrEqual(170)
+    expect(elapsed).toBeLessThan(20_000)
   })
 })

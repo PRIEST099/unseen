@@ -67,3 +67,16 @@ test('item 5: core-task keywords match whole words, not substrings', async () =>
   expect(severityOf('paypal-express')).toBe('Restless')
   expect(severityOf('add-to-cart-btn')).toBe('Wraith')
 })
+
+test('Lost Soul ignores hidden elements, <a href>, <head> and <body>; only the visible clickable div is flagged', async () => {
+  const a = await audit('lost-soul-hidden.html')
+  expect(idsOf(a, 'LostSoul')).toEqual(['visiblesoul'])
+})
+
+test('run 53: patterns common on modern sites are not reported; the hidden hero demo and the transparent-outline panel are', async () => {
+  const a = await audit('kiro-dev-patterns.html')
+  expect(all(a).map((h) => `${h.type}:${attrOf(a, h, 'id')}`).sort()).toEqual(['InvisibleWanderer:panel', 'TheVeiled:hero-demo'])
+  expect(a.hauntings).toHaveLength(2)
+  const veiled = all(a).find((h) => h.type === 'TheVeiled')!
+  expect(veiled.explanation).toContain('mouse')
+})

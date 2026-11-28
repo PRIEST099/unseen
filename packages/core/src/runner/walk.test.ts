@@ -536,3 +536,18 @@ describe('Tab walk: focus on a host whose inside cannot be read', () => {
     expect(plain.steps[0]?.innerFocusUnreadable).toBeUndefined()
   })
 })
+
+describe('Tab walk: descendant read happens once per element (run 53b)', () => {
+  it('an element visited twice calls descendantStyles once and keeps its result on both steps', async () => {
+    const calls: string[] = []
+    const descendantStyles = async (id: string) => {
+      calls.push(id)
+      return [{ before: { 'outline-style': 'none' }, after: { 'outline-style': 'solid' }, renderedBefore: true, renderedAfter: true }]
+    }
+    const r = await runWalk(scripted(['a', 'b', 'c'], ['a', 'b', 'a', 'c', null], { escapeTest: async () => 'c', descendantStyles }))
+    const visits = r.steps.filter((s) => s.backendDOMNodeId === 'a')
+    expect(visits.length).toBeGreaterThanOrEqual(2)
+    expect(calls.filter((c) => c === 'a')).toHaveLength(1)
+    for (const s of visits) expect(s.focusSnapshot.descendants).toHaveLength(1)
+  })
+})

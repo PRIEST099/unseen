@@ -357,6 +357,7 @@ function assemble(
     axeIncomplete: ev.axe.incomplete,
     textNodeStyles: ev.styles.textNodeStyles,
     elementCursorStyles: ev.styles.elementCursorStyles,
+    elementPointerTargets: ev.styles.elementPointerTargets,
     imgAltAttributes: ev.meta.imgAltAttributes,
     imgSrcAttributes: ev.meta.imgSrcAttributes,
     domNodes: ev.domNodes,

@@ -278,3 +278,21 @@ test('findings 13/22: isFocusable is pinned directly, and an inert subtree holds
     expect((await get('#real'))!.isFocusable).toBe(false)
   })
 })
+
+// Run 53b, item 2: whitespace-only text nodes are skipped before any visibility or clip check.
+test('run 53b: an aria-hidden svg with thousands of newline-separated rects is mapped in under 2 s with no timeout', async () => {
+  const rects = Array.from({ length: 800 }, (_, i) => `<rect x="${i % 50}" y="${i % 40}" width="1" height="1"/>`).join('\n')
+  const html = `<!doctype html><html lang="en"><head><title>svg</title></head><body><main><h1>x</h1>
+<svg aria-hidden="true" width="100" height="100">${'<g>\n'.repeat(80)}${rects}${'</g>\n'.repeat(80)}</svg></main></body></html>`
+  await withPage(pool, `${pages.baseUrl}/veiled-mapping.html`, async (page) => {
+    await page.setContent(html)
+    const axNodes = await collectAxTree(page)
+    const started = Date.now()
+    const { mapping, errors } = await buildDomAxMapping(page, axNodes)
+    expect(Date.now() - started).toBeLessThan(2000)
+    expect(errors).toEqual([])
+    const svg = mapping.find((m) => m.tagName === 'svg')
+    expect(svg).toBeDefined()
+    expect(svg!.hasVisibleText).toBe(false)
+  })
+})

@@ -1,4 +1,4 @@
-import type { ComputedStyleMap, RawAudit, TabStep } from '../../types.js'
+import type { ComputedStyleMap, FocusDescendant, RawAudit, TabStep } from '../../types.js'
 import { contrastRatio } from '../contrast.js'
 import { generateExplanation, generateFix, generatePersona } from '../explanation.js'
 import type { UnclassifiedHaunting } from '../types.js'
@@ -19,11 +19,31 @@ function changed(before: string | undefined, after: string | undefined): boolean
   return before !== undefined && after !== undefined && before !== '' && before !== after
 }
 
-/** (a) outline-style is not none, outline-width is at least 1px, and the outline reaches 3:1 against the adjacent background. */
+/** `clipped-to-nothing` is 'true' only when the page-side check said so. A missing value means "not clipped". */
+function isClippedToNothing(look: ComputedStyleMap): boolean {
+  return look['clipped-to-nothing'] === 'true'
+}
+
+/**
+ * 1b: Chromium paints `outline-style: auto` as a two-tone ring (dark inner ring, white halo), which the single
+ * computed `outline-color` does not describe. It counts as visible when it has width and some alpha, and the
+ * element is not clipped to nothing.
+ */
+function hasVisibleAutoRing(look: ComputedStyleMap): boolean {
+  if (look['outline-style'] !== 'auto' || !(parseFloat(look['outline-width'] ?? '') >= 1)) return false
+  const colour = parseCssColor(look['outline-color'])
+  return colour !== null && colour.a > 0 && !isClippedToNothing(look)
+}
+
+/**
+ * (a) outline-style is not none, outline-width is at least 1px, and the outline reaches 3:1 against the adjacent
+ * background. 1b: an `auto` outline (the browser's own ring) also counts, unless it cannot be seen.
+ */
 export function hasVisibleOutline(_before: ComputedStyleMap, after: ComputedStyleMap): boolean {
   const style = after['outline-style']
   if (style === undefined || style === 'none') return false // Chromium reports offset/width/colour even then: ignore them
   if (!(parseFloat(after['outline-width'] ?? '') >= 1)) return false
+  if (hasVisibleAutoRing(after)) return true
   const adj = adjacentBackground(after)
   const colour = parseCssColor(after['outline-color'])
   if (!adj || !colour) return false
@@ -115,6 +135,36 @@ export function hasVisibleIndicator(before: ComputedStyleMap, after: ComputedSty
   )
 }
 
+/** The two looks of a descendant are the same, as far as an indicator is concerned (the adjacent background is context, not a property). */
+function sameLook(a: ComputedStyleMap, b: ComputedStyleMap): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)])
+  return [...keys].every((k) => k === 'adjacent-background-color' || a[k] === b[k])
+}
+
+/**
+ * 1a: an indicator drawn on a descendant counts. The descendant must be rendered in its focused look, and its
+ * look must have changed with focus. A steady outline never counts: it is not a response to focus. A descendant
+ * that was not rendered before focus counts when (a) or (b) holds for its focused look.
+ * `hasVisibleIndicator` is not called as it stands: its outline check ignores `before`.
+ */
+export function isDescendantIndicatorVisible(d: FocusDescendant): boolean {
+  if (!d.renderedAfter || sameLook(d.before, d.after)) return false
+  if (!d.renderedBefore) {
+    return hasVisibleOutline(d.before, d.after) || hasVisibleBoxShadow({ ...d.before, 'box-shadow': 'none' }, d.after)
+  }
+  const outlineAppeared = hasVisibleOutline(d.before, d.after) && !hasVisibleOutline(d.after, d.before)
+  return (
+    outlineAppeared ||
+    hasVisibleBoxShadow(d.before, d.after) ||
+    hasVisibleColorChange(d.before, d.after) ||
+    hasTextDecorationChange(d.before, d.after)
+  )
+}
+
+function hasVisibleDescendantIndicator(descendants: readonly FocusDescendant[] | undefined): boolean {
+  return descendants?.some(isDescendantIndicatorVisible) ?? false
+}
+
 /** Focus sits on a frame or closed-shadow host: its inner focus ring cannot be read from here, so it is a manual check. */
 export function isInnerFocusUnreadable(raw: RawAudit, step: TabStep): boolean {
   if (step.innerFocusUnreadable === true) return true
@@ -131,6 +181,7 @@ export function detectInvisibleWanderer(raw: RawAudit): UnclassifiedHaunting[] {
     if (step.cdpError || !Number.isInteger(id) || id <= 0 || seen.has(id) || isInnerFocusUnreadable(raw, step)) continue
     seen.add(id)
     if (hasVisibleIndicator(step.focusSnapshot.before, step.focusSnapshot.after)) continue
+    if (hasVisibleDescendantIndicator(step.focusSnapshot.descendants)) continue
     out.push({
       id: hauntingId('InvisibleWanderer', id),
       type: 'InvisibleWanderer',

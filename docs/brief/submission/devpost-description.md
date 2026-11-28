@@ -32,6 +32,20 @@ In a real unattended run (2026-11-25, the nightly cron job triggered by hand onc
 ## The moment Kiro surprised us
 In a real Kiro CLI session, Kiro was asked to add a quantity field to a checkout page whose button had no accessible name. Kiro added the field, *noticed* the button, said "I can add it if you want", and tried to end its turn. The ghost gate blocked the turn. Kiro then audited the page, added `aria-label="Checkout"`, and reported the score going from **15 to 0**. A good model that knows about a problem will still move on unless something holds it. That is why the gate exists.
 
+## What kiro.dev taught THE UNSEEN
+To test THE UNSEEN on a real, modern site, we audited Kiro's own homepage (28 November 2026). The first result was wrong: 64 hauntings.
+- **35 were wrong from the audit data alone:** hidden links, and elements with no size in collapsed menus.
+- **We checked the other 29 by hand on the live site.** 25 were false positives in *our* rules. They came from patterns that are common, and legitimate, on modern sites: focus rings drawn on a child element, visually hidden text (`sr-only`), decorative braces, and animations that already have a text description.
+- **Kiro, which wrote THE UNSEEN's detectors, fixed them in two runs,** each with a test page that reproduces the patterns. Then it fixed review findings and made the audit faster in two more. Our haunted demo shop still triggers exactly the same 97 hauntings.
+
+After those fixes, kiro.dev audits in about 36 seconds with 4 findings. **Two are real barriers,** each confirmed by hand in a real browser, then by a second, independent check, and re-checked on the live site on 29 November:
+- **The "Try Kiro Crew in action" demo can't yet be reached by keyboard.** Its sessions are `tabindex="-1"` inside `aria-hidden`. Keyboard users cannot reach them, and a screen reader hears only an image label (WCAG 2.1.1, 4.1.2). kiro.dev's other demos already have a keyboard overlay, so giving this one the same overlay would fix it.
+- **Focus disappears on the Crew tab panel.** After the "Crew" tab, one Tab press moves focus to the panel itself (`tabindex="0"`), whose focus outline is transparent (WCAG 2.4.7). Either fix works: take the panel out of the Tab order (it already contains a focusable link), or give it a visible focus ring.
+
+The other two findings are judgement calls, not failures. Two terminal inputs show focus only by their cursor starting to blink, and with reduced motion on, nothing shows focus.
+
+This is a snapshot, and the site may have changed since. Every verdict, with how it was checked, is in `docs/brief/KIRO_SESSION_LOG.md`.
+
 ## How we built it with Kiro
 - **Steering first.**
   - `hauntings.md` is the single source of truth for every detection rule, severity and score.
@@ -52,6 +66,8 @@ In a real Kiro CLI session, Kiro was asked to add a quantity field to a checkout
 - **A hook that looked correct would have allowed every write.** It read `toolInput` instead of `tool_input`, and Kiro had reported its agent configs as validated. Lesson: verify agents and hooks by *exercising* them, not by trusting reports.
 - **The ghost gate's first design used exit code 2.** The Kiro docs say that exit code drops a Stop hook's output. A doc-checking review caught it before the build.
 - **Kiro V3 "deny always wins".** Our spec-writer agent's catch-all deny blocked every write, even to the specs folder.
+- **Our own false positives on a real site.** kiro.dev exposed rules that were right on our demo shop and wrong on modern markup. Each fix had to keep the shop's 97 golden hauntings exactly.
+- **Kiro pushed back on us with data.** The speed-up design we asked for measured 3.8 s against our 3 s target. Kiro built a different one instead (12.1 s down to 0.6 s on its test page), checked that the output was identical, and logged why it deviated.
 - **Contrast over images and gradients can't be measured honestly,** so THE UNSEEN reports it as "needs a manual check", never as a pass. That became a design rule for our own gothic UI: text only ever sits on solid panels.
 - **SSRF.** Auditing arbitrary URLs from a server means blocking private ranges, metadata endpoints, DNS rebinding and redirects to loopback.
 
@@ -60,7 +76,8 @@ In a real Kiro CLI session, Kiro was asked to add a quantity field to a checkout
 - The app passes its own audit, and the test suite proves it.
 - Kiro catching and fixing its own inaccessible button through the ghost gate, in a real session.
 - Night Shift catching, fixing and checking a planted regression in an unattended run, with no human approving anything along the way.
-- **Test counts:** core 649 unit + 109 browser, MCP 184 unit + 35 integration, web 620 unit + 132 end-to-end + 19 replay.
+- Testing THE UNSEEN on Kiro's own site. It exposed our false positives, Kiro fixed our detectors, and the final report on kiro.dev is short and usable: 4 findings, 2 confirmed barriers, each with a small suggested fix.
+- **1,825 automated tests,** including end-to-end tests that make the app pass its own audit on 8 routes (core 715 unit + 120 real-browser, MCP 184 unit + 35 integration, web 620 unit + 132 end-to-end + 19 replay-edition).
 
 ## What we learned
 - Specs plus independent review beat vibe coding for anything with correctness rules. Vibe mode was fast for the haunted demo shop, but it needed three fix runs and a golden file.

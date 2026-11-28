@@ -6,6 +6,7 @@ import type {
   DomAxMapping,
   DomNodeInfo,
   EventListenerSignal,
+  FocusDescendant,
   RawAudit,
   TabStep,
   TabWalkResult,
@@ -151,13 +152,37 @@ export const FOCUS_BASE: ComputedStyleMap = {
   color: 'rgb(0, 0, 0)',
 }
 
-export function step(id: number | '', after: ComputedStyleMap = {}, over: Partial<TabStep> = {}, before: ComputedStyleMap = {}): TabStep {
+export function step(
+  id: number | '',
+  after: ComputedStyleMap = {},
+  over: Partial<TabStep> = {},
+  before: ComputedStyleMap = {},
+  descendants?: FocusDescendant[]
+): TabStep {
   return {
     index: 0,
     backendDOMNodeId: String(id),
-    focusSnapshot: { before: { ...FOCUS_BASE, ...before }, after: { ...FOCUS_BASE, ...after } },
+    focusSnapshot: {
+      before: { ...FOCUS_BASE, ...before },
+      after: { ...FOCUS_BASE, ...after },
+      ...(descendants !== undefined ? { descendants } : {}),
+    },
     cdpError: false,
     ...over,
+  }
+}
+
+/** A descendant's two looks, each on top of FOCUS_BASE. Rendered in both looks unless said otherwise. */
+export function descendant(
+  after: ComputedStyleMap,
+  before: ComputedStyleMap = {},
+  rendered: { before?: boolean; after?: boolean } = {}
+): FocusDescendant {
+  return {
+    before: { ...FOCUS_BASE, 'clipped-to-nothing': 'false', ...before },
+    after: { ...FOCUS_BASE, 'clipped-to-nothing': 'false', ...after },
+    renderedBefore: rendered.before ?? true,
+    renderedAfter: rendered.after ?? true,
   }
 }
 

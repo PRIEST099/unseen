@@ -88,6 +88,7 @@ Every run is logged in [`docs/brief/KIRO_SESSION_LOG.md`](docs/brief/KIRO_SESSIO
 - Kiro's first demo shop claimed success while most hauntings did not fire. That failure is why a golden file exists, guarded by a `PreToolUse` hook so no agent can "fix" the test instead of the code.
 - A hook that validated cleanly would have allowed every write: it read `toolInput` instead of `tool_input`. Lesson: verify agent and hook configs by exercising them, not by trusting validator output.
 - In Kiro V3, **deny always wins**. A spec-writer agent with "allow specs, deny everything else" could write nothing.
+- **Kiro measured, then improved on our plan.** In run 53c we asked it to speed up one audit step, finding which elements respond to clicks, by querying the browser about elements in batches of 32. Kiro built that and timed it at 3.8 s against our 3 s target, because the browser answers those queries one at a time anyway. So it used one query for the whole page instead (12.1 s down to 0.6 s on its test page), and logged why it deviated. We checked: the output is identical on eight pages, including kiro.dev, GitHub and BBC News.
 
 ### Code Kiro did not write
 - Audit-engine tasks 5–16 were first written by Claude Code, at a teammate's request, while that teammate's Kiro account had no credits. Kiro then reviewed and adopted them (runs 19 and 22), and the result was re-checked with tests.
@@ -96,6 +97,35 @@ Every run is logged in [`docs/brief/KIRO_SESSION_LOG.md`](docs/brief/KIRO_SESSIO
 
 Everything else in `packages/`, `apps/`, `power/` and `.kiro/` is Kiro's. The planning and review files in `docs/brief/` (brief, prompts, review notes, verification probes) were written by Claude Code at our direction.
 
+## What kiro.dev taught THE UNSEEN
+To see whether THE UNSEEN helps on a real, modern site, we audited Kiro's own homepage, https://kiro.dev (28 November 2026, 1280×900).
+
+**The first result was wrong, and fixing it made the product better.**
+- THE UNSEEN first reported 64 hauntings.
+- 35 of them were wrong from the audit data alone: elements with no size in collapsed menus and a closed cookie dialog, hidden links, and the page's `<head>`.
+- We checked the other 29 by hand on the live site, in a real browser, and a second, independent Claude Code check tried to disprove each finding judged real.
+- 25 of those 29 were false positives in *our* rules. Each came from a correct pattern that our rules misread:
+  - a focus ring drawn on a child element (Tailwind `group-focus-visible`);
+  - the browser's default focus ring, which our rule didn't recognise;
+  - visually hidden text (`sr-only`);
+  - decorative `{ }` braces;
+  - animations that already come with a text description.
+
+Kiro, which wrote THE UNSEEN's detectors, fixed them in two runs (52 and 53), each with a test page reproducing the patterns. Then it fixed review findings and audit speed in two more (53b and 53c). Our haunted demo shop still triggers exactly the same 97 hauntings, so nothing real was lost.
+
+The audit also got faster. Click listeners now come from one browser query for the whole page plus a short lookup for each clickable element, instead of about 9,600 one-at-a-time queries. On kiro.dev that step went from 9.8 s to 0.2 s.
+
+**After those fixes, kiro.dev audits in about 36 seconds with 4 findings, a short list for a page this interactive. Two are real barriers.** Each was confirmed by hand in a real browser, then by a second, independent check, and re-checked on the live site on 29 November:
+
+| Finding | What a user meets | Suggested fix |
+|---|---|---|
+| **The Veiled** on the "Try Kiro Crew in action" demo (WCAG 2.1.1, 4.1.2) | A mouse user can click the demo's sessions and read each one. A keyboard user cannot reach them (they are `tabindex="-1"` inside `aria-hidden`), and a screen reader hears only an image label. | kiro.dev's other demos already solve this with a keyboard overlay. Giving this demo the same overlay would fix it. |
+| **Invisible Wanderer** on the Crew tab panel (WCAG 2.4.7) | After the "Crew" tab, one Tab press moves focus to the panel itself (`tabindex="0"`), whose focus outline is transparent. Focus seems to vanish. | Take the panel out of the Tab order (`tabindex="-1"`), since it already contains a focusable link, or give it a visible focus ring. |
+
+The other two findings are judgement calls, not failures. Two terminal inputs show focus only by their cursor starting to blink. With reduced motion on, the cursor stays solid and nothing shows focus.
+
+This is a snapshot, and the site may have changed since. Every verdict, with how it was checked, is in [`docs/brief/KIRO_SESSION_LOG.md`](docs/brief/KIRO_SESSION_LOG.md) (runs 52 to 53c).
+
 ## The app audits itself
 THE UNSEEN's own UI is audited by THE UNSEEN on every test run. `apps/web/e2e/self-audit.spec.ts` runs the real engine against 8 routes and fails on any haunting, any unmapped axe violation, or anything needing a manual check.
 
@@ -103,9 +133,10 @@ Test counts at submission:
 
 | Package | Tests |
 |---|---|
-| `packages/core` | 649 unit, 109 Playwright |
+| `packages/core` | 715 unit, 120 real-browser (Playwright) |
 | `packages/mcp` | 184 unit, 35 integration |
-| `apps/web` | 620 unit, 132 end-to-end (8-route self-audit included), 19 replay |
+| `apps/web` | 620 unit, 132 end-to-end (8-route self-audit included), 19 replay-edition |
+| **Total** | **1,825** |
 
 Typecheck is clean.
 

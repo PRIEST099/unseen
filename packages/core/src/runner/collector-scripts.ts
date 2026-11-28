@@ -134,6 +134,50 @@ export const HEADING_TAGS_FN = `function () { return this.map((h) => h.tagName.t
 export const IMG_ALTS_FN = `function () { return this.map((i) => i.getAttribute('alt')) }`
 export const IMG_SRCS_FN = `function () { return this.map((i) => i.getAttribute('src')) }`
 
+/**
+ * Page-side source of `newClipCheck()`: a function that returns `clipped(el)`, true when the element or any
+ * ancestor is clipped to nothing (hauntings.md section 10, rule 2a). Each call to `newClipCheck()` has its own
+ * cache, so two reads of the same element at different times never share an answer.
+ */
+export const CLIP_CHECK_SRC = `
+  const newClipCheck = () => {
+    const cache = new Map()
+    const zeroClip = (clip) => {
+      const m = /^rect\\(([^)]*)\\)$/.exec(clip)
+      if (!m) return false
+      const v = m[1].split(/[\\s,]+/).filter((s) => s !== '')
+      if (v.length !== 4 || v.includes('auto')) return false
+      const [t, r, b, l] = v.map((s) => parseFloat(s))
+      return r - l <= 0 || b - t <= 0
+    }
+    const insetClip = (cp) => {
+      const m = /^inset\\(([^)]*)\\)/.exec(cp)
+      if (!m) return false
+      const vals = m[1].split(/\\s+round\\s+/)[0].trim().split(/\\s+/).map((s) => (s.endsWith('%') ? parseFloat(s) : NaN))
+      const [t, r = t, b = t, l = r] = vals
+      return t + b >= 100 || r + l >= 100
+    }
+    const clips = (v) => v === 'hidden' || v === 'clip'
+    const own = (el) => {
+      const cs = el.ownerDocument.defaultView.getComputedStyle(el)
+      if ((cs.position === 'absolute' || cs.position === 'fixed') && zeroClip(cs.clip)) return true
+      if (insetClip(cs.clipPath)) return true
+      if (clips(cs.overflowX) || clips(cs.overflowY)) {
+        const r = el.getBoundingClientRect()
+        if (r.width <= 1 && r.height <= 1) return true
+      }
+      return false
+    }
+    const clipped = (el) => {
+      if (!el || el.nodeType !== 1) return false
+      if (cache.has(el)) return cache.get(el)
+      const v = own(el) || clipped(el.parentElement)
+      cache.set(el, v)
+      return v
+    }
+    return clipped
+  }`
+
 /** `this` = a list of elements, args = (start, n). The Veiled rows for the slice. */
 export const MAPPING_ROWS_FN = `function (start, n) {
   const els = Array.prototype.slice.call(this, start, start + n)
@@ -141,6 +185,9 @@ export const MAPPING_ROWS_FN = `function (start, n) {
   const docH = document.documentElement.scrollHeight
   const sx = window.scrollX
   const sy = window.scrollY
+  ${CLIP_CHECK_SRC}
+  const clipped = newClipCheck()
+  const MAX_TEXT = 1000
   const FOCUSABLE = 'a[href], area[href], button, input:not([type="hidden"]), select, textarea, iframe, summary, [contenteditable=""], [contenteditable="true"], [tabindex]'
   const isFocusable = (el) => {
     if (!el.matches(FOCUSABLE)) return false
@@ -170,26 +217,44 @@ export const MAPPING_ROWS_FN = `function (start, n) {
       if (cur.getAttribute('aria-hidden') === 'true') { ariaHidden = true; break }
     }
     const role = el.getAttribute('role')
+    const isPresentational = role === 'presentation' || role === 'none'
+    const ownHidden = el.getAttribute('aria-hidden') === 'true' || isPresentational
     let hasVisibleText = false
+    let text = ''
     if (visible) {
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
-        if ((t.textContent || '').trim() !== '' && t.parentElement && visibleBox(t.parentElement)) { hasVisibleText = true; break }
+        if ((t.textContent || '').trim() === '') {
+          if (ownHidden) text += ' '
+          continue
+        }
+        if (!t.parentElement || !visibleBox(t.parentElement) || clipped(t.parentElement)) continue
+        hasVisibleText = true
+        if (!ownHidden) break
+        text += t.nodeValue || ''
       }
     }
+    if (!hasVisibleText) text = ''
     let containsFocusable = false
     for (const d of el.querySelectorAll(FOCUSABLE)) {
       if (isFocusable(d)) { containsFocusable = true; break }
     }
-    return {
+    const row = {
       visible,
       tagName: el.tagName.toLowerCase(),
       ariaHidden,
-      isPresentational: role === 'presentation' || role === 'none',
+      isPresentational,
       isFocusable: isFocusable(el),
       hasVisibleText,
       containsFocusable,
+      clipped: clipped(el),
     }
+    if (ownHidden && hasVisibleText) {
+      const collapsed = text.replace(/\\s+/g, ' ').trim()
+      row.visibleText = collapsed.slice(0, MAX_TEXT)
+      if (collapsed.length > MAX_TEXT) row.visibleTextTruncated = true
+    }
+    return row
   })
 }`
 

@@ -1,5 +1,6 @@
 import type { CDPSession, Page } from 'playwright'
-import type { CollectionError, ComputedStyleMap, TabCycle, TabStep, TabWalkResult } from '../types.js'
+import type { CollectionError, ComputedStyleMap, FocusDescendant, TabCycle, TabStep, TabWalkResult } from '../types.js'
+import { CLIP_CHECK_SRC } from './collector-scripts.js'
 import {
   activeElementBackendId,
   backendIdOfObject,
@@ -41,6 +42,11 @@ export interface TabDriver {
    * depend on a page's own blur/focusin handlers. Null when the page kept focus on it.
    */
   unfocusedStyles(id: string): Promise<ComputedStyleMap | null>
+  /**
+   * The element's descendants (first 50 elements) whose look differs between the element focused and
+   * not focused, read in one page call with the element focused on entry. Null when it could not be read.
+   */
+  descendantStyles?(id: string): Promise<FocusDescendant[] | null>
   /** Press Tab; return the newly focused id, or null when focus is on body/none. */
   pressTab(): Promise<string | null>
   /** Press Escape then Shift+Tab; return the focused id, or null. */
@@ -73,6 +79,7 @@ export const HOST_MOVE_PAST = 50
 /** Records steps with their before/after snapshots (Req 11.4, 11.10, 11.12). */
 class StepRecorder {
   readonly steps: TabStep[] = []
+  private readonly descendantCache = new Map<string, FocusDescendant[]>()
 
   private constructor(
     private readonly driver: TabDriver,
@@ -137,8 +144,24 @@ class StepRecorder {
       cdpError: afterFailed || base.cdpError,
     }
     if (base.unavailable) step.baselineUnavailable = true
+    const descendants = await this.descendants(id)
+    if (descendants.length > 0) step.focusSnapshot.descendants = descendants
     if (await this.innerUnreadable(id)) step.innerFocusUnreadable = true
     this.steps.push(step)
+  }
+
+  /** Read once per element: a revisit reuses the first result. */
+  private async descendants(id: string): Promise<FocusDescendant[]> {
+    const cached = this.descendantCache.get(id)
+    if (cached) return cached
+    let read: FocusDescendant[] = []
+    try {
+      read = (await this.driver.descendantStyles?.(id)) ?? []
+    } catch {
+      read = []
+    }
+    this.descendantCache.set(id, read)
+    return read
   }
 
   private async innerUnreadable(id: string): Promise<boolean> {
@@ -430,7 +453,7 @@ const RESET_FOCUS_EXPR = `(() => {
 })()`
 
 /** Reads the focus-indicator styles plus the nearest opaque ancestor background (for 3:1 checks). */
-const STYLE_READER_SRC = `
+const STYLE_READER_SRC = `${CLIP_CHECK_SRC}
   // Alpha of any serialized colour. rgb()/rgba() and CSS Color 4 functions (oklch, lab, color(...)) all
   // put alpha after a slash or as a fourth component; a colour without one is opaque.
   const alphaOf = (c) => {
@@ -454,7 +477,9 @@ const STYLE_READER_SRC = `
       const c = cur.ownerDocument.defaultView.getComputedStyle(cur).backgroundColor
       if (alphaOf(c) === 1) { adj = c; break }
     }
+    const clippedToNothing = newClipCheck()(el)
     return {
+      'clipped-to-nothing': clippedToNothing ? 'true' : 'false',
       'outline-style': cs.outlineStyle,
       'outline-width': cs.outlineWidth,
       'outline-color': cs.outlineColor,
@@ -497,6 +522,72 @@ const UNFOCUSED_STYLES_FN = `function () {${STYLE_READER_SRC}
     for (const t of types) win.removeEventListener(t, stop, true)
   }
 }`
+
+/** Descendants read at most this many, in document order. */
+export const MAX_DESCENDANTS = 50
+
+/**
+ * hauntings.md section 6, 1a. In one synchronous call, with the element focused: read every descendant's
+ * look, move focus off the element (focus events swallowed, as in UNFOCUSED_STYLES_FN), read the same
+ * nodes again, and give focus back. Pairs are the same node, and no pre-walk baseline is involved, so a
+ * change a page script makes over time (a keydown handler, a timer) shows up in both looks and cancels out.
+ * Returns only descendants whose look differs, or null when the page kept focus on the element.
+ */
+const DESCENDANT_STYLES_FN = `function () {${STYLE_READER_SRC}
+  const el = this
+  const win = el.ownerDocument.defaultView
+  const root = el.getRootNode()
+  const nodes = Array.from(el.querySelectorAll('*')).slice(0, ${MAX_DESCENDANTS})
+  if (nodes.length === 0) return []
+  const read = (n) => {
+    const look = readStyles(n)
+    const r = n.getBoundingClientRect()
+    const rendered = r.width >= 1 && r.height >= 1 && n.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && look['clipped-to-nothing'] === 'false'
+    return { look, rendered }
+  }
+  const differs = (a, b) => Object.keys(a).some((k) => k !== 'adjacent-background-color' && a[k] !== b[k])
+  const types = ['focus', 'blur', 'focusin', 'focusout']
+  const stop = (e) => e.stopImmediatePropagation()
+  for (const t of types) win.addEventListener(t, stop, true)
+  try {
+    const focused = nodes.map(read)
+    el.blur()
+    if (root.activeElement === el) return null
+    let unfocused
+    let refocused = false
+    try { unfocused = nodes.map(read) } finally { el.focus({ preventScroll: true }); refocused = root.activeElement === el }
+    if (!refocused) return { refocusFailed: true }
+    const out = []
+    focused.forEach((f, i) => {
+      const u = unfocused[i]
+      if (differs(f.look, u.look)) out.push({ before: u.look, after: f.look, renderedBefore: u.rendered, renderedAfter: f.rendered })
+    })
+    return out
+  } finally {
+    for (const t of types) win.removeEventListener(t, stop, true)
+  }
+}`
+
+/** Gives focus back to the element with every focus event swallowed. */
+const REFOCUS_FN = `function () {
+  const el = this
+  const win = el.ownerDocument.defaultView
+  const types = ['focus', 'blur', 'focusin', 'focusout']
+  const stop = (e) => e.stopImmediatePropagation()
+  for (const t of types) win.addEventListener(t, stop, true)
+  try {
+    el.focus({ preventScroll: true })
+    return el.getRootNode().activeElement === el
+  } finally {
+    for (const t of types) win.removeEventListener(t, stop, true)
+  }
+}`
+
+type DescendantRead = FocusDescendant[] | null | { refocusFailed: true }
+
+function isRefocusFailed(r: DescendantRead): r is { refocusFailed: true } {
+  return r !== null && !Array.isArray(r) && r.refocusFailed === true
+}
 
 const SHOWN_FN = `function () {
   return this.isConnected && this.checkVisibility({ visibilityProperty: true })
@@ -546,6 +637,17 @@ function pageDriver(page: Page, cdp: CDPSession, navigated: () => boolean): TabD
     async unfocusedStyles(id) {
       const objectId = await resolve(id)
       return withForcedFocusWithin(cdp, objectId, () => callOn<ComputedStyleMap | null>(cdp, objectId, UNFOCUSED_STYLES_FN))
+    },
+    async descendantStyles(id) {
+      const objectId = await resolve(id)
+      const first = await callOn<DescendantRead>(cdp, objectId, DESCENDANT_STYLES_FN)
+      if (!isRefocusFailed(first)) return first
+      // Focus could not come back (a :focus-within submenu collapsed): force the state and read again.
+      return withForcedFocusWithin(cdp, objectId, async () => {
+        await callOn<boolean>(cdp, objectId, REFOCUS_FN)
+        const again = await callOn<DescendantRead>(cdp, objectId, DESCENDANT_STYLES_FN)
+        return isRefocusFailed(again) ? null : again
+      })
     },
     async pressTab() {
       await page.keyboard.press('Tab')

@@ -83,6 +83,65 @@ test('task 12: DOM-AX mapping flags the aria-hidden promo strip with visible tex
   })
 })
 
+const CLIP_PAGE = `<!doctype html><html lang="en"><head><title>clip</title></head><body><main>
+  <div id="srcopy" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Hidden copy <span>of the FAQ</span></div>
+  <div id="inset" aria-hidden="true" style="clip-path:inset(50%)">Inset away</div>
+  <div id="plain" aria-hidden="true">Visible but hidden from screen readers</div>
+  <div id="braces" aria-hidden="true"><span>{</span> <span>Blog</span></div>
+</main></body></html>`
+
+test('2a: an aria-hidden block styled as sr-only is clipped; the same block unstyled is not', async () => {
+  await withPage(pool, `${shop.baseUrl}/index.html`, async (page) => {
+    await page.setContent(CLIP_PAGE)
+    const axNodes = await collectAxTree(page)
+    const { mapping, errors } = await buildDomAxMapping(page, axNodes)
+    expect(errors).toEqual([])
+    const divs = mapping.filter((m) => m.tagName === 'div' && m.ariaHidden)
+    // sr-only and inset(50%): clipped, so their text never counts as visible
+    const clipped = divs.filter((m) => m.clipped === true)
+    expect(clipped).toHaveLength(2)
+    for (const row of clipped) {
+      expect(row.hasVisibleText).toBe(false)
+      expect(row.visibleText).toBeUndefined()
+    }
+    // the same kind of block, unstyled: not clipped, text recorded
+    const plain = divs.filter((m) => m.visibleText?.startsWith('Visible but hidden'))
+    expect(plain).toHaveLength(1)
+    expect(plain[0]?.clipped).toBe(false)
+    expect(plain[0]?.hasVisibleText).toBe(true)
+    // text nodes joined in document order, whitespace collapsed
+    expect(divs.find((m) => m.visibleText?.startsWith('{'))?.visibleText).toBe('{ Blog')
+  })
+})
+
+test('2a: visibleText is cut at 1000 characters and marked truncated', async () => {
+  await withPage(pool, `${shop.baseUrl}/index.html`, async (page) => {
+    await page.setContent(`<!doctype html><html lang="en"><body><main><div aria-hidden="true">${'word '.repeat(400)}</div></main></body></html>`)
+    const axNodes = await collectAxTree(page)
+    const { mapping } = await buildDomAxMapping(page, axNodes)
+    const row = mapping.find((m) => m.ariaHidden && m.tagName === 'div' && m.visibleText !== undefined)
+    expect(row?.visibleText).toHaveLength(1000)
+    expect(row?.visibleTextTruncated).toBe(true)
+  })
+})
+
+test('3a: collectTextNodeStyles records whether a click-listener node can be pointed at', async () => {
+  await withPage(pool, `${shop.baseUrl}/index.html`, async (page) => {
+    await page.setContent(`<!doctype html><html lang="en"><body><main>
+      <div id="none" style="pointer-events:none"><span>x</span></div>
+      <div id="mixed" style="pointer-events:none"><div style="pointer-events:auto">y</div></div>
+      <div id="plain">z</div></main></body></html>`)
+    await page.evaluate(() => {
+      for (const id of ['none', 'mixed', 'plain']) document.getElementById(id)?.addEventListener('click', () => undefined)
+    })
+    const { signals } = await collectEventListeners(page)
+    const { elementPointerTargets } = await collectTextNodeStyles(page, signals)
+    const flags = signals.map((s) => elementPointerTargets[String(s.backendDOMNodeId)])
+    expect(flags.filter((f) => f === false)).toHaveLength(1)
+    expect(flags.filter((f) => f === true)).toHaveLength(2)
+  })
+})
+
 test('task 12: empty AX tree is reported, not thrown', async () => {
   await withPage(pool, `${shop.baseUrl}/index.html`, async (page) => {
     const r = await buildDomAxMapping(page, [])

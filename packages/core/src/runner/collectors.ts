@@ -110,8 +110,22 @@ async function collectTextStyles(cdp: CDPSession, timeoutMs: number, errors: Col
   return out
 }
 
-async function collectCursorStyles(cdp: CDPSession, signals: EventListenerSignal[], errors: CollectionError[]): Promise<Record<string, string>> {
-  const out: Record<string, string> = {}
+/** True when the node, or any element below it, accepts the pointer (computed pointer-events other than none). */
+const POINTER_TARGET_FN = `function () {
+  if (this.nodeType !== 1) return null
+  const hit = (e) => getComputedStyle(e).pointerEvents !== 'none'
+  if (hit(this)) return true
+  for (const d of this.querySelectorAll('*')) if (hit(d)) return true
+  return false
+}`
+
+async function collectCursorStyles(
+  cdp: CDPSession,
+  signals: EventListenerSignal[],
+  errors: CollectionError[]
+): Promise<{ cursors: Record<string, string>; pointerTargets: Record<string, boolean> }> {
+  const cursors: Record<string, string> = {}
+  const pointerTargets: Record<string, boolean> = {}
   for (const sig of signals) {
     try {
       const { object } = (await cdp.send('DOM.resolveNode', { backendNodeId: sig.backendDOMNodeId })) as {
@@ -122,12 +136,14 @@ async function collectCursorStyles(cdp: CDPSession, signals: EventListenerSignal
         object.objectId,
         'function(){ return this.nodeType === 1 ? getComputedStyle(this).cursor : null }'
       )
-      if (cursor) out[String(sig.backendDOMNodeId)] = cursor
+      if (cursor) cursors[String(sig.backendDOMNodeId)] = cursor
+      const target = await callByValue<boolean | null>(cdp, object.objectId, POINTER_TARGET_FN)
+      if (typeof target === 'boolean') pointerTargets[String(sig.backendDOMNodeId)] = target
     } catch (e) {
       errors.push({ step: 'text-styles', message: `cursor: ${msg(e)}`, backendDOMNodeId: sig.backendDOMNodeId })
     }
   }
-  return out
+  return { cursors, pointerTargets }
 }
 
 export async function collectTextNodeStyles(
@@ -137,26 +153,116 @@ export async function collectTextNodeStyles(
 ): Promise<{
   textNodeStyles: Record<string, TextNodeStyle>
   elementCursorStyles: Record<string, string>
+  elementPointerTargets: Record<string, boolean>
   errors: CollectionError[]
 }> {
   const errors: CollectionError[] = []
   let textNodeStyles: Record<string, TextNodeStyle> = {}
   let elementCursorStyles: Record<string, string> = {}
+  let elementPointerTargets: Record<string, boolean> = {}
   let cdp: CDPSession | undefined
   try {
     cdp = await openCdp(page)
     textNodeStyles = await collectTextStyles(cdp, options.batchTimeoutMs ?? BATCH_TIMEOUT_MS, errors)
-    elementCursorStyles = await collectCursorStyles(cdp, signals, errors)
+    const looks = await collectCursorStyles(cdp, signals, errors)
+    elementCursorStyles = looks.cursors
+    elementPointerTargets = looks.pointerTargets
   } catch (e) {
     errors.push({ step: 'text-styles', message: msg(e) })
   } finally {
     await cdp?.detach().catch(() => undefined)
   }
-  return { textNodeStyles, elementCursorStyles, errors }
+  return { textNodeStyles, elementCursorStyles, elementPointerTargets, errors }
 }
 // ---------------------------------------------------------------------------
 // Task 10: event listener signals (Lost Soul)
 // ---------------------------------------------------------------------------
+
+/** Calls in flight at once on the single CDP session. */
+const LISTENER_CONCURRENCY = 32
+
+type ListenerHit = { backendNodeId: number; types: PointerEvent[] }
+
+/**
+ * One subtree call: DOMDebugger.getEventListeners on the document with depth -1 returns every
+ * listener below it with its backendNodeId. Asking per element costs about 0.55 ms each in the
+ * browser process however many are in flight, so this is the only way under the time budget.
+ */
+async function listPointerListeners(cdp: CDPSession): Promise<ListenerHit[]> {
+  const { result } = (await cdp.send('Runtime.evaluate', { expression: 'document' })) as {
+    result: { objectId?: string }
+  }
+  if (!result.objectId) throw new Error('could not reach the document')
+  try {
+    const { listeners } = (await cdp.send('DOMDebugger.getEventListeners', {
+      objectId: result.objectId,
+      depth: -1,
+      pierce: false,
+    })) as { listeners: Array<{ type: string; backendNodeId?: number }> }
+    const byNode = new Map<number, PointerEvent[]>()
+    for (const l of listeners) {
+      if (l.backendNodeId == null || !(POINTER_EVENTS as readonly string[]).includes(l.type)) continue
+      const types = byNode.get(l.backendNodeId) ?? []
+      if (!types.includes(l.type as PointerEvent)) types.push(l.type as PointerEvent)
+      byNode.set(l.backendNodeId, types)
+    }
+    return [...byNode].map(([backendNodeId, types]) => ({ backendNodeId, types }))
+  } finally {
+    await cdp.send('Runtime.releaseObject', { objectId: result.objectId }).catch(() => undefined)
+  }
+}
+
+type ListenerSlot = { index: number; signal?: EventListenerSignal; error?: CollectionError }
+
+/** Position of a listener node in the element list (document order) and its tag name. */
+async function locateListenerNode(cdp: CDPSession, listObjectId: string, hit: ListenerHit): Promise<ListenerSlot> {
+  try {
+    const { object } = (await cdp.send('DOM.resolveNode', { backendNodeId: hit.backendNodeId })) as {
+      object: { objectId?: string }
+    }
+    if (!object.objectId) return { index: -1 }
+    try {
+      const { result } = (await cdp.send('Runtime.callFunctionOn', {
+        objectId: object.objectId,
+        functionDeclaration: 'function (all) { return this.nodeType === 1 ? [all.indexOf(this), this.nodeName] : [-1, ""] }',
+        arguments: [{ objectId: listObjectId }],
+        returnByValue: true,
+      })) as { result: { value?: [number, string] } }
+      const [index, name] = result.value ?? [-1, '']
+      if (index < 0) return { index: -1 }
+      return { index, signal: { backendDOMNodeId: hit.backendNodeId, eventTypes: hit.types, tagName: name.toLowerCase() } }
+    } finally {
+      await cdp.send('Runtime.releaseObject', { objectId: object.objectId }).catch(() => undefined)
+    }
+  } catch (e) {
+    return { index: Number.MAX_SAFE_INTEGER, error: { step: 'event-listeners', message: msg(e), backendDOMNodeId: hit.backendNodeId } }
+  }
+}
+
+/** At most LISTENER_CONCURRENCY calls in flight; results are emitted in element order. */
+async function readListenerSignals(
+  cdp: CDPSession,
+  listObjectId: string,
+  errors: CollectionError[]
+): Promise<EventListenerSignal[]> {
+  const hits = await listPointerListeners(cdp)
+  const slots: ListenerSlot[] = new Array(hits.length)
+  let next = 0
+  const worker = async (): Promise<void> => {
+    while (next < hits.length) {
+      const i = next++
+      slots[i] = await locateListenerNode(cdp, listObjectId, hits[i]!)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(LISTENER_CONCURRENCY, hits.length) }, worker))
+  slots.sort((a, b) => a.index - b.index)
+  const signals: EventListenerSignal[] = []
+  for (const slot of slots) {
+    if (slot.signal) signals.push(slot.signal)
+    if (slot.error) errors.push(slot.error)
+  }
+  return signals
+}
 
 export async function collectEventListeners(
   page: Page,
@@ -185,35 +291,7 @@ export async function collectEventListeners(
       expression: `Array.from(document.querySelectorAll('*')).slice(0, ${maxNodes})`,
     })) as { result: { objectId?: string } }
     if (!result.objectId) throw new Error('could not list DOM nodes')
-    const { result: props } = (await cdp.send('Runtime.getProperties', {
-      objectId: result.objectId,
-      ownProperties: true,
-    })) as { result: Array<{ name: string; value?: { objectId?: string } }> }
-    const items = props.filter((p) => /^\d+$/.test(p.name)).sort((a, b) => Number(a.name) - Number(b.name))
-    for (const item of items) {
-      const objectId = item.value?.objectId
-      if (!objectId) continue
-      let backendId: number | null = null
-      try {
-        const { node } = (await cdp.send('DOM.describeNode', { objectId })) as {
-          node: { backendNodeId: number; nodeName: string }
-        }
-        backendId = node.backendNodeId
-        const { listeners } = (await cdp.send('DOMDebugger.getEventListeners', {
-          objectId,
-          depth: 0,
-          pierce: false,
-        })) as { listeners: Array<{ type: string }> }
-        const types = [...new Set(listeners.map((l) => l.type))].filter((t): t is PointerEvent =>
-          (POINTER_EVENTS as readonly string[]).includes(t)
-        )
-        if (types.length > 0) {
-          signals.push({ backendDOMNodeId: node.backendNodeId, eventTypes: types, tagName: node.nodeName.toLowerCase() })
-        }
-      } catch (e) {
-        errors.push({ step: 'event-listeners', message: msg(e), ...(backendId != null ? { backendDOMNodeId: backendId } : {}) })
-      }
-    }
+    signals.push(...(await readListenerSignals(cdp, result.objectId, errors)))
     await cdp.send('Runtime.releaseObject', { objectId: result.objectId }).catch(() => undefined)
   } catch (e) {
     return { signals: [], errors: [{ step: 'event-listeners', message: msg(e) }] }
@@ -330,6 +408,9 @@ type MappingRow = {
   isFocusable: boolean
   hasVisibleText: boolean
   containsFocusable: boolean
+  clipped?: boolean
+  visibleText?: string
+  visibleTextTruncated?: true
 }
 
 /** One chunk of at most 100 elements: the mapping rows of the visible ones, and of focusable content under aria-hidden. */
@@ -355,6 +436,9 @@ async function mappingChunk(cdp: CDPSession, list: string, start: number, visibl
         isFocusable: r.isFocusable,
         hasVisibleText: r.hasVisibleText,
         containsFocusable: r.containsFocusable,
+        ...(r.clipped !== undefined ? { clipped: r.clipped } : {}),
+        ...(r.visibleText !== undefined ? { visibleText: r.visibleText } : {}),
+        ...(r.visibleTextTruncated === true ? { visibleTextTruncated: true as const } : {}),
       })
     })
     return out

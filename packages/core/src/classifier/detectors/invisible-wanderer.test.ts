@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { baseRaw, dom, step, walk } from '../../../tests/classifier/builders.js'
-import type { ComputedStyleMap, RawAudit, TabStep } from '../../types.js'
+import { baseRaw, descendant, dom, step, walk } from '../../../tests/classifier/builders.js'
+import type { ComputedStyleMap, FocusDescendant, RawAudit, TabStep } from '../../types.js'
 import { detectInvisibleWanderer } from './invisible-wanderer.js'
 
 const page = (...steps: TabStep[]): RawAudit => baseRaw({ tabWalkResult: walk({ steps }) })
@@ -158,5 +158,78 @@ describe('detectInvisibleWanderer', () => {
 
   it('reports several elements, one each', () => {
     expect(flagged(focus({}, {}, 5), focus({}, {}, 6), focus({ 'outline-style': 'solid', 'outline-color': 'rgb(0, 0, 0)' }, {}, 7))).toEqual([5, 6])
+  })
+})
+
+describe('hauntings.md section 6, 1a: an indicator drawn on a descendant', () => {
+  const SOLID = { 'outline-style': 'solid', 'outline-width': '2px', 'outline-color': 'rgb(0, 0, 0)' }
+  const panel = (...descendants: FocusDescendant[]): TabStep => step(5, {}, {}, {}, descendants)
+
+  it('a child whose outline appears on focus is visible', () => {
+    expect(flagged(panel(descendant(SOLID)))).toEqual([])
+  })
+
+  it('positive control: the same panel with no descendant data is reported', () => {
+    expect(flagged(step(5))).toEqual([5])
+  })
+
+  it('a child whose styles do not change is not an indicator', () => {
+    expect(flagged(panel(descendant({}, {})))).toEqual([5])
+    // identical looks never count, even with a visible outline
+    expect(flagged(panel(descendant(SOLID, SOLID)))).toEqual([5])
+  })
+
+  it('a child with the same visible outline in both looks is not an indicator', () => {
+    expect(flagged(panel(descendant({ ...SOLID, 'outline-offset': '4px' }, SOLID)))).toEqual([5])
+  })
+
+  it('a child that is not rendered in its focused look does not count', () => {
+    expect(flagged(panel(descendant(SOLID, {}, { after: false })))).toEqual([5])
+  })
+
+  it('a child that was not rendered before focus counts when (a) holds for its focused look', () => {
+    expect(flagged(panel(descendant(SOLID, { 'outline-offset': '9px' }, { before: false })))).toEqual([])
+    expect(flagged(panel(descendant({ 'outline-offset': '9px' }, {}, { before: false })))).toEqual([5])
+  })
+
+  it('(b), (c) and (d) between the child looks count', () => {
+    expect(flagged(panel(descendant({ 'box-shadow': 'rgb(0, 0, 0) 0px 0px 0px 3px' })))).toEqual([])
+    expect(flagged(panel(descendant({ 'background-color': 'rgb(0, 0, 0)' }, { 'background-color': 'rgb(255, 255, 255)' })))).toEqual([])
+    expect(flagged(panel(descendant({ 'text-decoration-line': 'underline' })))).toEqual([])
+  })
+
+  it('a panel whose child turns from white to black on a document keydown stays reported', () => {
+    // The page script runs before both reads, so both looks are black, the descendant is unchanged and is never stored.
+    const black = { 'background-color': 'rgb(0, 0, 0)' }
+    expect(flagged(panel(descendant(black, black)))).toEqual([5])
+  })
+})
+
+describe('hauntings.md section 6, 1b: the browser focus ring', () => {
+  const PURPLE = 'rgb(113, 56, 204)'
+  const AUTO = { 'outline-style': 'auto', 'outline-width': '1px', 'outline-color': 'rgb(16, 16, 16)', 'adjacent-background-color': PURPLE }
+
+  it('outline: auto 1px in rgb(16, 16, 16) on a purple background is visible', () => {
+    expect(flagged(focus(AUTO))).toEqual([])
+  })
+
+  it('outline: 0 is not visible', () => {
+    expect(flagged(focus({ ...AUTO, 'outline-style': 'none', 'outline-width': '0px' }))).toEqual([5])
+  })
+
+  it('outline: auto 1px in a fully transparent colour is not visible', () => {
+    expect(flagged(focus({ ...AUTO, 'outline-color': 'rgba(0, 0, 0, 0)' }))).toEqual([5])
+  })
+
+  it('an auto outline on an element clipped to nothing is not visible against purple', () => {
+    expect(flagged(focus({ ...AUTO, 'clipped-to-nothing': 'true' }))).toEqual([5])
+  })
+
+  it('the same clipped element against white is still visible, because it passes (a)', () => {
+    expect(flagged(focus({ ...AUTO, 'clipped-to-nothing': 'true', 'adjacent-background-color': 'rgb(255, 255, 255)' }))).toEqual([])
+  })
+
+  it('an auto outline narrower than 1px is not visible', () => {
+    expect(flagged(focus({ ...AUTO, 'outline-width': '0.5px' }))).toEqual([5])
   })
 })

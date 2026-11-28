@@ -14,6 +14,7 @@ export type ExplanationContext = {
   toLevel?: number // heading level after a skip
   trapSize?: number // number of elements in a keyboard trap
   focusable?: boolean // The Veiled: a focusable element is hidden
+  mouseOnly?: boolean // The Veiled: the hidden controls work with a mouse but the keyboard cannot reach them
 }
 
 export type FixContext = ExplanationContext
@@ -70,6 +71,9 @@ export function generateExplanation(type: HauntingType, context: ExplanationCont
     case 'ShatteredOrder':
       return shatteredExplanation(context)
     case 'TheVeiled':
+      if (context.mouseOnly === true) {
+        return 'Controls inside this content work with a mouse but cannot be reached by keyboard or heard by a screen reader, because the content is hidden from assistive technology.'
+      }
       return context.focusable === true
         ? 'Focusable content is hidden from assistive technology with aria-hidden or a presentational role. Keyboard users can reach it, but screen readers announce nothing.'
         : 'Visible content is hidden from assistive technology. Screen-reader users miss important information.'

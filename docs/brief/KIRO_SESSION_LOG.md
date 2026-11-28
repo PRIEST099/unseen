@@ -887,3 +887,79 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   - replay e2e: 19 passed.
   - In a clean replay build, the landing at 1800×1200 and at 430×932 shows the side ghosts upright.
 - **Status:** uncommitted until the owner approves the push.
+
+## 2026-11-28 · Run 52 · Lost Soul false positives on kiro.dev (the owner's request)
+- **How it was found:** the owner asked whether the full app really audits a live site, using Kiro's own site as the example. https://kiro.dev was audited through the local server.
+  - **Speed:** it finished in 37–39 s, inside the 60 s limit. Three earlier timeouts had happened while a video render was using every CPU core, so no speed fix was needed.
+  - **The result was the problem:** 99/100 with 64 hauntings, 38 of them Lost Souls. 36 of those had a zero-size box (collapsed menus, a closed cookie dialog), 11 were `<a href>` links (which `hauntings.md` section 4 says are never Lost Souls), and one was the page's `<head>`.
+  - **Why the links slipped through:** `isNativeInteractive` counted an `<a href>` as native only when its AX role was `link`, and a hidden link has no AX role.
+- **Run 52** (`52-lost-soul-false-positives.md`, `unseen-builder`, auto): Lost Soul now skips `<a href>` whatever its AX role, elements with a zero-width or zero-height box (an element with no box is still checked), and `<html>`, `<head>`, `<body>` and anything inside `<head>`. The skips run before the outermost filter. Kiro added 8 unit tests and a fixture page, `lost-soul-hidden.html`, where only the one visible clickable `<div>` is a Lost Soul.
+- **Pre-flight check by Claude Code:** all 18 golden Lost Souls in the recorded shop data have real on-screen sizes, so the zero-size skip could not remove one.
+- **Claude Code's verification after 52:**
+  - typecheck and build clean;
+  - unit tests: core 657, mcp 184, web 620;
+  - core integration: 110 passed;
+  - Cursed Shop verifier: `VERIFY PASSED`, golden counts unchanged;
+  - web e2e: 132 passed;
+  - replay e2e: 19 passed.
+- **Re-audits** (local server, rebuilt engine):
+  - kiro.dev: 86/100, 29 hauntings (3 Lost Souls, 19 The Veiled, 7 Invisible Wanderers), 25 s;
+  - W3C WAI: 0 hauntings, 11 s;
+  - example.com: two Shattered Order findings (no `<h1>`, no `main` landmark), 4 s.
+- **Every kiro.dev finding checked by hand:** an 11-agent workflow tested each finding on the live site in a real Chromium at 1280×900. Every finding called real was re-tested by a second, adversarial agent. Two are real and survived both checks:
+  - **The Veiled → really a keyboard failure (2.1.1, 4.1.2):** the "Try Kiro Crew in action" hero demo is `aria-hidden`, but a mouse can click its session buttons and they work. They are `tabindex="-1"`, so a keyboard user cannot reach them, and a screen reader hears only a `role="img"` label describing a "Bots page" the demo never shows. The site's six section demos already have a keyboard overlay; the hero's overlay is empty.
+  - **Invisible Wanderer (2.4.7):** the Crew `role="tabpanel"` has `tabindex="0"` and `focus-visible:outline-none`. Its outline is transparent, so focus seems to vanish for one Tab press. The smallest fix is `tabIndex={-1}` on the panel, which already holds a focusable link.
+  - **Arguable, not claimed:** the two terminal-demo inputs show focus only through a blinking caret, which is gone under reduced motion.
+- **The other 25 are false positives in our own rules.** Each falls into a pattern common on modern sites:
+  - a focus ring drawn on a child (Tailwind `group-focus-visible`);
+  - Chromium's own two-tone `outline: auto` ring;
+  - visually hidden crawler copies (`sr-only` plus `aria-hidden`);
+  - decorative `{ }` braces;
+  - hidden visuals that come with a text alternative (an `sr-only` copy, a `role="img"` label, a `<figure aria-label>`);
+  - a React root with `pointer-events: none`;
+  - clickable terminals inside hidden demos that have a keyboard overlay.
+  These go to Kiro as run 53.
+- **example.com:** both facts are accurate (no `<h1>`, no `main`), but neither is a WCAG failure on its own. They are best practice (section 9 of `hauntings.md` maps them to 1.3.1 and 2.4.6 "best practice").
+- **Status:** uncommitted until the owner approves the push.
+
+## 2026-11-28/29 · Runs 53–53c · precision and speed from the kiro.dev audit (the owner's request)
+- **Why:** the owner wants the kiro.dev audit used to show THE UNSEEN can help Kiro's own platform. After run 52, 25 of kiro.dev's 29 findings were false positives in our own rules (see the run 52 entry), so the rules had to be fixed before anything could be shown.
+- **Pre-flight review of run 53:** a 26-agent workflow (three lenses, each finding re-checked by a skeptic) confirmed 23 problems in Claude Code's first draft, and the draft was rewritten before Kiro saw it. The most serious:
+  - the first draft would have dropped two golden Veiled findings (`.promo-strip`, `.promo-banner`);
+  - it relied on hidden text that the engine never collected;
+  - its exceptions were loose enough to hide real failures on other sites (page-wide text matching, any tabbable sibling as a "keyboard overlay", every symbol treated as decorative).
+- **Run 53** (`53-precision-from-kiro-dev.md`): Kiro updated `hauntings.md` sections 4, 6 and 10 and the detectors.
+  - **Invisible Wanderer:** a focus indicator drawn on a descendant counts (read in one page call, never against the pre-walk baseline). Chromium's own `outline: auto` ring counts unless it is transparent or the element is clipped to nothing.
+  - **The Veiled:** the new skips apply only to hidden roots with nothing focusable, so rule (a) is untouched. The skips:
+    - clipped `sr-only` content;
+    - punctuation-only text (`\p{P}` or `\p{Sm}`), while ★ ✓ € still count;
+    - a matching text alternative right beside the hidden root or in an ancestor's name;
+    - a visual described by a sibling `img` or `figure` with both a name and a description;
+    - a label whose words appear inside the same named figure.
+
+    A hidden root with mouse-operable controls is still reported unless a tabbable overlay covers at least 90% of it.
+  - **Lost Soul:** skips nodes that nobody can point at (`pointer-events: none` all the way down), and clickable content inside a hidden demo that has a covering keyboard overlay.
+
+  Kiro added 53 unit tests, a fixture page `kiro-dev-patterns.html` (exactly one The Veiled and one Invisible Wanderer), and broke two rules on purpose to prove its tests catch it.
+- **Claude Code's review of 53:** an 8-agent review confirmed 7 problems.
+  - **Blocker:** the descendant read forced `:focus-within` through CDP on every Tab step. A 170-link test page went from about 10 s to 134 s, past the 60 s audit limit.
+  - A whitespace-text slowdown in the mapping script, a punctuation check on cut text, an O(n²) sibling lookup, a missing comment and a missing test.
+  - Claude Code's own test run also found the determinism test failing: the new `elementPointerTargets` map is keyed by node ids that change per audit.
+- **Run 53b** (`53b-run-53-review-fixes.md`): Kiro fixed all seven. The descendant read now forces `:focus-within` only when focus cannot come back, and reads each element once. The 170-link guard passes in 14.5 s.
+- **Timing, measured by Claude Code** against a scratch build of the pre-52 engine, alternating runs:
+  - kiro.dev took 41–43 s with the old engine and 43–49 s after 53b, so the site itself had become slower to audit.
+  - Collector by collector, run 53 added little. The largest cost was `collectEventListeners`: 4,800 elements, two sequential CDP calls each, about 10 s.
+- **Run 53c** (`53c-listener-collector-speed.md`): the prompt asked for per-element calls, 32 in flight. Kiro measured that at 3.8 s (the browser answers those calls serially), so it used one `DOMDebugger.getEventListeners` call on `document` with `depth: -1` instead, and logged the deviation in `.kiro/specs/audit-engine/tasks.md`. Its 5,000-element guard went from 12.1 s to 0.6 s.
+  - **Claude Code's check:** the old and new collectors gave **identical** signals on the three shop pages, kiro.dev, the W3C WAI site, GitHub, MDN and BBC News. On kiro.dev that step went from 9.8 s to 0.2 s.
+- **kiro.dev after 53c** (full audits, idle machine): 35.7–37.8 s, against 43.4 s for the old engine in the same session. Score 23, 4 hauntings, down from 99 and 64:
+  - The Veiled: the hero demo, mouse-only;
+  - Invisible Wanderer: the Crew tabpanel;
+  - Invisible Wanderer ×2: the sr-only terminal inputs, borderline (a blinking caret only).
+- **Claude Code's verification after 53c:**
+  - typecheck and build clean;
+  - unit tests: core 715, mcp 184, web 620;
+  - integration: core 120, mcp 35;
+  - Cursed Shop verifier: `VERIFY PASSED`;
+  - web e2e: 132 passed;
+  - replay e2e: 19 passed.
+- **Status:** uncommitted until the owner approves the push.

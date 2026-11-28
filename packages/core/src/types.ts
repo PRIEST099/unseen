@@ -23,6 +23,7 @@ export type RawAudit = {
   axeIncomplete: AxeViolation[]
   textNodeStyles: Record<string, TextNodeStyle> // keyed by backendDOMNodeId (string)
   elementCursorStyles: Record<string, string> // keyed by backendDOMNodeId (string)
+  elementPointerTargets?: Record<string, boolean> // keyed by backendDOMNodeId of each click-listener node: the node or an element descendant has pointer-events other than none. Absent in audits recorded before this field existed
   imgAltAttributes: Record<string, string | null> // keyed by backendDOMNodeId; null = absent
   imgSrcAttributes: Record<string, string | null> // keyed by backendDOMNodeId of every <img>; null = no src attribute
   domNodes: Record<string, DomNodeInfo> // keyed by backendDOMNodeId (string)
@@ -38,7 +39,7 @@ export type RawAudit = {
 
 // The attributes the classifier may read from a DOM node (nothing else is recorded)
 export const DOM_ATTR_NAMES = [
-  'id', 'class', 'role', 'href', 'src', 'alt', 'type', 'tabindex', 'aria-hidden', 'aria-label', 'placeholder', 'disabled',
+  'id', 'class', 'role', 'href', 'src', 'alt', 'type', 'tabindex', 'aria-hidden', 'aria-label', 'placeholder', 'disabled', 'inert',
 ] as const
 export type DomAttrName = (typeof DOM_ATTR_NAMES)[number]
 
@@ -133,7 +134,17 @@ export type TabStep = {
 
 export type FocusSnapshot = {
   before: ComputedStyleMap // styles captured before Tab keypress
-  after: ComputedStyleMap // styles captured after focus arrives
+  after: ComputedStyleMap // styles captured after focus arrives; `clipped-to-nothing` ('true' or 'false') says whether the element is clipped to nothing
+  descendants?: FocusDescendant[] // absent in audits recorded before this field existed
+}
+
+// A descendant of the focused element (first 50, document order) whose look differs between focused and unfocused.
+// Both looks are read in one page call, so changes a page script makes over time never show up here.
+export type FocusDescendant = {
+  before: ComputedStyleMap // the descendant with focus moved off its ancestor
+  after: ComputedStyleMap // the descendant with focus on its ancestor
+  renderedBefore: boolean // at least 1x1 px, checkVisibility passes and not clipped to nothing, unfocused
+  renderedAfter: boolean // the same, focused
 }
 
 export type ComputedStyleMap = Record<string, string> // CSS property → computed value
@@ -173,6 +184,9 @@ export type DomAxMapping = {
   isFocusable: boolean
   hasVisibleText: boolean // subtree has visible non-whitespace text inside the scrollable area
   containsFocusable: boolean // subtree (excluding the element itself) has a focusable element
+  clipped?: boolean // the element or an ancestor is clipped to nothing (sr-only style). Absent in audits recorded before this field existed
+  visibleText?: string // only on rows whose own element is aria-hidden or presentational: its visible text, whitespace collapsed, at most 1000 characters. Absent in audits recorded before this field existed
+  visibleTextTruncated?: true // visibleText was cut at 1000 characters. Absent in audits recorded before this field existed
 }
 
 // Page-level metadata for Silent Tongue and Shattered Order

@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Expected: exactly one Lost Soul, #visiblesoul. Clickable elements that are not rendered (display:none menu,
+     closed dialog), an <a href>, and listeners on document.head / document.body are not Lost Souls. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>hidden clickables</title></head>
+<body>
+<main>
+  <h1>Hidden clickables</h1>
+  <div id="menu" style="display: none">
+    <div id="hiddenmenu">Menu item</div>
+    <a id="hiddenlink" href="/x">Hidden link</a>
+  </div>
+  <dialog id="closed"><h3 id="dialogheading">Cookies</h3></dialog>
+  <div id="visiblesoul">Open</div>
+</main>
+<script>
+  const noop = () => {}
+  for (const id of ['hiddenmenu', 'hiddenlink', 'dialogheading', 'visiblesoul']) document.getElementById(id).addEventListener('click', noop)
+  document.head.addEventListener('click', noop)
+  document.body.addEventListener('click', noop)
+</script>
+</body>
+</html>

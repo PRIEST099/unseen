@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Expected: the submenu links only exist while focus is inside the nav. Their focus indicator is drawn on a child span, so the
+     descendant read must return the span's two looks, and Tab must still move on to the next link afterwards. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>submenu revealed by :focus-within, indicator on a child span</title>
+<style>
+  .sub { display: none; }
+  nav.menu:focus-within .sub { display: block; }
+  a { outline: none; }
+  a .ring { display: inline-block; width: 12px; height: 12px; outline: none; }
+  a:focus .ring { outline: 2px solid rgb(0, 0, 255); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Menu</h1>
+  <nav class="menu">
+    <a href="#menu" id="top">menu</a>
+    <div class="sub">
+      <a href="#s1" id="s1"><span class="ring"></span>s1</a>
+      <a href="#s2" id="s2"><span class="ring"></span>s2</a>
+    </div>
+  </nav>
+  <a href="#end" id="end">end</a>
+</main>
+</body>
+</html>

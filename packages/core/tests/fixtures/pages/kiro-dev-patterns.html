@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Expected: exactly two hauntings, one The Veiled (#hero-demo: clickable tabindex="-1" buttons inside aria-hidden,
+     and the overlay [data-demo-controls] over it is empty) and one Invisible Wanderer (#panel: tabindex="0",
+     transparent outline, and its child changes colour on a document keydown, not because of focus).
+     Everything else is a pattern common on modern sites that must NOT be reported:
+     - a tab whose own outline is none but whose child span gets a visible outline on :focus-visible (section 6, 1a)
+     - a button with the browser's default (outline: auto) focus ring on a purple section (1b)
+     - a sr-only aria-hidden copy of text, clipped to 1x1 (section 10, 2a)
+     - "{" and "}" in aria-hidden spans around "Blog" (2b)
+     - hidden letters inside a heading that has the same accessible name; a hidden "Free" next to an sr-only "Free";
+       a hidden demo beside a role="img" with a name and a description; a hidden "Small" label inside a named figure
+       whose sr-only text reads "From Triage: Small" (2c)
+     - a hidden section demo whose tabindex="-1" buttons are covered by an overlay with real tabbable buttons (2d)
+     - a pointer-events: none overlay with a click listener (section 4, 3a)
+     - a clickable terminal inside that hidden section demo (3b) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Patterns from a modern site</title>
+<style>
+  body { margin: 0; font: 16px/1.4 sans-serif; color: #111; background: #fff; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+  .purple { background: rgb(113, 56, 204); color: #fff; padding: 16px; }
+  .purple button { font: inherit; padding: 8px 16px; background: #fff; color: #111; border: 0; }
+  .tab { outline: none; border: 0; background: #fff; font: inherit; padding: 4px; }
+  .tab-label { display: inline-block; padding: 2px 8px; }
+  .tab:focus-visible .tab-label { outline: 2px solid rgb(88, 28, 135); }
+  .demo { position: relative; width: 400px; height: 90px; margin: 12px 0; }
+  .demo-visual { position: absolute; inset: 0; background: #eee; }
+  .demo-visual button { font: inherit; }
+  [data-demo-controls] { position: absolute; inset: 0; pointer-events: none; }
+  [data-demo-controls] button { pointer-events: auto; font: inherit; }
+  #panel { outline: 2px solid transparent; padding: 8px; border: 1px solid #999; }
+  #panel-child { height: 20px; background: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Patterns</h1>
+
+  <div role="tablist" aria-label="Views">
+    <button class="tab" role="tab" aria-selected="true" id="crew-tab" aria-controls="panel"><span class="tab-label">Crew</span></button>
+  </div>
+  <div id="panel" role="tabpanel" tabindex="0" aria-labelledby="crew-tab">
+    <p>Crew details</p>
+    <div id="panel-child"></div>
+  </div>
+
+  <section class="purple">
+    <button id="cta" type="button">Get started</button>
+  </section>
+
+  <p><a href="#blog"><span aria-hidden="true">{</span><span>Blog</span><span aria-hidden="true">}</span></a></p>
+
+  <div class="sr-only" aria-hidden="true"><p>Frequently asked question copied for crawlers.</p><p>Another answer for crawlers.</p></div>
+
+  <h2 aria-label="Ship quality software"><span aria-hidden="true"><span>Ship </span><span>quality </span><span>software</span></span></h2>
+
+  <p><span aria-hidden="true">Free</span><span class="sr-only">Free</span> to start</p>
+
+  <figure aria-label="Triage board">
+    <div aria-hidden="true">Small</div>
+    <span class="sr-only">From Triage: Small</span>
+  </figure>
+
+  <div class="demo" id="section-demo">
+    <div role="img" aria-label="Pipeline" aria-describedby="pipeline-narrative"></div>
+    <div class="demo-visual" aria-hidden="true">
+      <button type="button" tabindex="-1">Run step</button>
+      <div id="terminal">$ run pipeline</div>
+    </div>
+    <div data-demo-controls id="section-overlay"><button type="button">Next step</button></div>
+  </div>
+  <p id="pipeline-narrative" class="sr-only">The pipeline runs three steps from left to right.</p>
+
+  <div class="demo" id="hero">
+    <div role="img" aria-label="Crew session" aria-describedby="hero-narrative"></div>
+    <div class="demo-visual" id="hero-demo" aria-hidden="true">
+      <button type="button" tabindex="-1">Session A</button>
+      <button type="button" tabindex="-1">Session B</button>
+    </div>
+    <div data-demo-controls id="hero-overlay"></div>
+  </div>
+  <p id="hero-narrative" class="sr-only">A crew session runs in the background.</p>
+</main>
+<script>
+  const noop = () => {}
+  // React attaches delegated listeners to every root container, even an empty overlay.
+  document.getElementById('hero-overlay').addEventListener('click', noop)
+  document.getElementById('section-overlay').addEventListener('click', noop)
+  document.getElementById('terminal').addEventListener('click', noop)
+  // A page script that changes the panel child over time: after the first key press, not because of focus.
+  document.addEventListener('keydown', () => { document.getElementById('panel-child').style.background = '#000' })
+</script>
+</body>
+</html>
