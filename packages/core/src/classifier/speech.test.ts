@@ -1,21 +1,28 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { arbAxNode, arbBlank, arbRealName, SPEECH_ROLES } from '../../tests/classifier/arbitraries.js'
-import { ax, baseRaw, BODY_ID, dom } from '../../tests/classifier/builders.js'
+import type { AXNode } from '../types.js'
+import { ax, axId, baseRaw, BODY_ID, dom } from '../../tests/classifier/builders.js'
 import { announce, announceNote, buildSpeechTrack, PLACEHOLDER_NOTE, ROLE_LABEL_MAP, SKIPPED_ROLES } from './speech.js'
 
 const RUNS = { numRuns: 200 }
 const raw = baseRaw()
 
 describe('speech properties', () => {
-  // Feature: haunting-classifier, Property 10: Speech always includes role
-  it('Property 10: the announcement contains the role label unless the role is generic, none or presentation', () => {
+  // Feature: haunting-classifier, Property 10: Speech includes the role label for every mapped role
+  it('Property 10: the announcement contains the role label for every role in the role label map', () => {
+    const mapped = SPEECH_ROLES.filter((r) => r in ROLE_LABEL_MAP && r !== 'paragraph')
     fc.assert(
-      fc.property(arbAxNode(), (node) => {
-        const role = String(node.role.value)
-        const label = ROLE_LABEL_MAP[role] ?? role
-        const text = announce(node, raw)
-        return text.includes(label === 'graphic' ? 'graphic' : label)
+      fc.property(arbAxNode(mapped), (node) => announce(node, raw).includes(ROLE_LABEL_MAP[String(node.role.value)] ?? '')),
+      RUNS
+    )
+  })
+
+  it('Property 10b: a role outside the map speaks its name only, never the raw role string', () => {
+    fc.assert(
+      fc.property(fc.stringMatching(/^[a-z]{4,10}$/).filter((r) => !(r in ROLE_LABEL_MAP) && !SKIPPED_ROLES.has(r)), arbRealName, (role, name) => {
+        expect(announce(ax({ id: 5, role, name }), raw)).toBe(name)
+        expect(announce(ax({ id: 5, role: `X${role}`, name }), raw)).toBe(name)
       }),
       RUNS
     )
@@ -42,7 +49,7 @@ describe('speech properties', () => {
         expect(text).not.toMatch(/undefined|null|NaN|\[object|<|>|ax\d|=/)
         const name = String(node.name.value).trim()
         const role = String(node.role.value)
-        const label = ROLE_LABEL_MAP[role] ?? role
+        const label = ROLE_LABEL_MAP[role] ?? ''
         const allowed = new Set(['blank', 'unlabelled graphic', 'checked', 'unchecked', 'mixed', 'selected', 'unselected', 'on', 'off', 'pressed', 'expanded', 'collapsed', 'dimmed', 'required'])
         let rest = name === '' ? text : text.replace(name, '')
         rest = rest.replace('unlabelled graphic', '').replace(label, '').replace(/ level \d/, '').replace('graphic', '')
@@ -147,9 +154,29 @@ describe('speech examples (hauntings.md)', () => {
     expect(say({ id: 5, role: 'textbox', name: 'Name', props: { required: true } })).toBe('Name, edit text, required')
     expect(say({ id: 5, role: 'textbox', props: { required: true } })).toBe('edit text, blank, required')
   })
-  it('unknown roles use the raw role string', () => expect(say({ id: 5, role: 'tooltip', name: 'Hint' })).toBe('Hint, tooltip'))
+  it('unknown roles speak the name only', () => {
+    expect(say({ id: 5, role: 'tooltip', name: 'Hint' })).toBe('Hint')
+    expect(say({ id: 5, role: 'tooltip' })).toBe('')
+  })
+  it('RootWebArea speaks "<name>, document"', () => {
+    expect(say({ id: 5, role: 'RootWebArea', name: 'Hollow & Vine — Checkout' })).toBe('Hollow & Vine — Checkout, document')
+    expect(say({ id: 5, role: 'RootWebArea' })).toBe('document')
+  })
+  it('StaticText speaks its name only', () => expect(say({ id: 5, role: 'StaticText', name: 'Card Number' })).toBe('Card Number'))
+  it('InlineTextBox, LabelText, LineBreak, ListMarker and MenuListPopup are skipped', () => {
+    for (const role of ['InlineTextBox', 'LabelText', 'LineBreak', 'ListMarker', 'MenuListPopup']) expect(say({ id: 5, role, name: 'x' })).toBe('')
+  })
+  it('paragraph, group, sectionheader, figure, Section and Div are skipped unnamed and speak a name when named', () => {
+    for (const role of ['paragraph', 'group', 'sectionheader', 'figure', 'Section', 'Div']) expect(say({ id: 5, role })).toBe('')
+    expect(say({ id: 5, role: 'group', name: 'Shipping' })).toBe('Shipping, group')
+    expect(say({ id: 5, role: 'figure', name: 'Chart' })).toBe('Chart, figure')
+    expect(say({ id: 5, role: 'tablist', name: 'Views' })).toBe('Views, tab list')
+    expect(say({ id: 5, role: 'tabpanel', name: 'One' })).toBe('One, tab panel')
+    expect(say({ id: 5, role: 'paragraph', name: 'Hi' })).toBe('Hi, paragraph')
+    expect(say({ id: 5, role: 'Div', name: 'Box' })).toBe('Box')
+  })
   it('every role in the steering table has a label', () => {
-    for (const role of SPEECH_ROLES.filter((r) => ['paragraph', 'article', 'separator'].indexOf(r) === -1)) expect(ROLE_LABEL_MAP[role]).toBeDefined()
+    for (const role of SPEECH_ROLES.filter((r) => ['article', 'separator'].indexOf(r) === -1)) expect(ROLE_LABEL_MAP[role]).toBeDefined()
   })
 })
 
@@ -178,12 +205,109 @@ describe('buildSpeechTrack', () => {
     expect(track).toEqual([{ backendDOMNodeId: 8, text: 'Email address, edit text', note: PLACEHOLDER_NOTE, box: null }])
   })
 
-  it('Property: every line equals announce() of a distinct non-ignored node, in the same order', () => {
+  it('reads depth-first from the root, passing through ignored nodes, and appends unreached nodes at the end', () => {
+    const r = baseRaw({
+      axNodes: [
+        ax({ id: 1, role: 'RootWebArea', name: 'Page', childIds: [axId(2), axId(5)] }),
+        ax({ id: 5, role: 'link', name: 'Second', parentId: axId(1) }),
+        ax({ id: 2, role: 'banner', parentId: axId(1), childIds: [axId(3)] }),
+        ax({ id: 3, role: 'generic', ignored: true, parentId: axId(2), childIds: [axId(4)] }),
+        ax({ id: 4, role: 'link', name: 'First', parentId: axId(3) }),
+        ax({ id: 9, role: 'button', name: 'Orphan' }),
+      ],
+    })
+    expect(buildSpeechTrack(r).map((l) => l.text)).toEqual(['Page, document', 'banner', 'First, link', 'Second, link', 'Orphan, button'])
+  })
+
+  it('leaves out a StaticText line that its nearest speaking ancestor already says', () => {
+    const r = baseRaw({
+      axNodes: [
+        ax({ id: 1, role: 'RootWebArea', name: 'Shop — Checkout', childIds: [axId(2), axId(4)] }),
+        ax({ id: 2, role: 'link', name: 'Home', parentId: axId(1), childIds: [axId(3)] }),
+        ax({ id: 3, role: 'StaticText', name: 'Home', parentId: axId(2), childIds: [axId(6)] }),
+        ax({ id: 6, role: 'InlineTextBox', name: 'Home', parentId: axId(3) }),
+        ax({ id: 4, role: 'StaticText', name: 'Checkout', parentId: axId(1) }),
+      ],
+    })
+    expect(buildSpeechTrack(r).map((l) => l.text)).toEqual(['Shop — Checkout, document', 'Home, link', 'Checkout'])
+  })
+
+  it('keeps a StaticText line whose ancestor name does not contain it', () => {
+    const r = baseRaw({
+      axNodes: [
+        ax({ id: 1, role: 'link', name: 'Read more', childIds: [axId(2)] }),
+        ax({ id: 2, role: 'StaticText', name: 'Other', parentId: axId(1) }),
+      ],
+    })
+    expect(buildSpeechTrack(r).map((l) => l.text)).toEqual(['Read more, link', 'Other'])
+  })
+
+  const arbName = fc.oneof(fc.constant(''), fc.stringMatching(/^[a-z]{3,8}$/))
+  const arbTree = (roles: readonly string[]): fc.Arbitrary<AXNode[]> =>
+    fc
+      .array(fc.record({ role: fc.constantFrom(...roles), name: arbName, ignored: fc.boolean(), parent: fc.nat() }), { minLength: 1, maxLength: 14 })
+      .map((specs) => {
+        const parentOf = specs.map((spec, i) => (i === 0 ? -1 : spec.parent % i))
+        const nodes = specs.map((spec, i) =>
+          ax({
+            id: i + 1,
+            role: spec.role,
+            name: spec.name,
+            ignored: spec.ignored,
+            ...(parentOf[i] !== -1 ? { parentId: axId((parentOf[i] ?? 0) + 1) } : {}),
+            childIds: specs.flatMap((_, j) => (parentOf[j] === i ? [axId(j + 1)] : [])),
+          })
+        )
+        return nodes.reverse() // array order is not tree order
+      })
+
+  const ORDER_ROLES = ['RootWebArea', 'button', 'link', 'heading', 'paragraph', 'group', 'generic', 'InlineTextBox', 'LabelText', 'Div', 'banner']
+
+  it('Property: every line is announce() of a distinct non-ignored node', () => {
     fc.assert(
-      fc.property(fc.array(arbAxNode(), { maxLength: 12 }), (nodes) => {
+      fc.property(arbTree(ORDER_ROLES), (nodes) => {
         const r = baseRaw({ axNodes: nodes })
-        const expected = nodes.filter((n) => !n.ignored && announce(n, r) !== '').map((n) => announce(n, r))
-        expect(buildSpeechTrack(r).map((l) => l.text)).toEqual(expected)
+        const track = buildSpeechTrack(r)
+        const ids = track.map((l) => l.backendDOMNodeId)
+        expect(new Set(ids).size).toBe(ids.length)
+        for (const line of track) {
+          const node = nodes.find((n) => n.backendDOMNodeId === line.backendDOMNodeId)
+          expect(node?.ignored).toBe(false)
+          expect(line.text).toBe(node === undefined ? '' : announce(node, r))
+        }
+      }),
+      RUNS
+    )
+  })
+
+  it('Property: lines follow depth-first order', () => {
+    fc.assert(
+      fc.property(arbTree(ORDER_ROLES), (nodes) => {
+        const r = baseRaw({ axNodes: nodes })
+        const byId = new Map(nodes.map((n) => [n.nodeId, n]))
+        const root = nodes.find((n) => n.parentId === undefined)
+        const expected: number[] = []
+        const visit = (n: AXNode): void => {
+          if (!n.ignored && announce(n, r) !== '') expected.push(n.backendDOMNodeId)
+          for (const c of n.childIds) {
+            const child = byId.get(c)
+            if (child !== undefined) visit(child)
+          }
+        }
+        if (root !== undefined) visit(root)
+        expect(buildSpeechTrack(r).map((l) => l.backendDOMNodeId)).toEqual(expected)
+      }),
+      RUNS
+    )
+  })
+
+  it('Property: no InlineTextBox or LabelText line, and no line ends in a word starting with an uppercase letter', () => {
+    fc.assert(
+      fc.property(arbTree([...ORDER_ROLES, 'StaticText', 'Foo', 'LineBreak']), (nodes) => {
+        for (const line of buildSpeechTrack(baseRaw({ axNodes: nodes }))) {
+          expect(line.text).not.toMatch(/InlineTextBox|LabelText|StaticText|RootWebArea/)
+          expect(line.text.split(/[\s,]+/).pop() ?? '').not.toMatch(/^[A-Z]/)
+        }
       }),
       RUNS
     )

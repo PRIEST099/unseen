@@ -1038,3 +1038,30 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
     - the severity key and the "What the markers mean" legend render.
 - **Minor, for later:** on mobile there is still about 100 px of empty space between "Open Spirit Sight" and "Audit another site". That is the status line's reserved height.
 - **Credits:** 27.82 of the teammate's 4,000 `kiroween26` bonus credits were used. That is the full balance before run 56, and includes the stopped first send (about nothing). The credits expire in 32 days.
+
+## 2026-11-29 · Run 56 · started (teammate irumvag, own Kiro credits)
+- Branched from `kiro/run-55-audit-view-ux-pass` (PR #4), because run 56 builds on run 55's `build-samples.mjs`.
+
+## 2026-11-29 · Run 56: real speech and specific fixes (teammate irumvag, own Kiro credits)
+- **Instruction:** `docs/brief/prompts/56-real-speech-and-specific-fixes.md`, as the owner drafted it.
+- **Command:** the run 55 command, with this prompt.
+- **Kiro produced:**
+  - the `hauntings.md` speech rules (the steering changed first);
+  - `speech.ts`: depth-first order, no Chromium internal roles, `StaticText` de-duplication;
+  - fix and explanation text built from the real element;
+  - `build-samples.mjs --refresh-text`, with all 4 samples refreshed and none refused.
+- **Deviation, not in Notes:** `classify` is now exported from `@the-unseen/core` (and listed in `index.test.ts`), because `--refresh-text` needs it.
+- **Claude Code verification (independent):**
+  - **Samples:** `score`, `countsByType` and `detectedCountsByType` are byte-identical to the previous commit on all 4 samples. kiro.dev changed only its `speechTrack`.
+  - **Speech:** no line contains `RootWebArea`, `StaticText`, `InlineTextBox`, `LabelText` or `sectionheader`. Checkout now starts `Hollow & Vine — Checkout, document · banner · Hollow & Vine, link · navigation · Home, link`.
+  - **Track lengths:**
+
+    | Sample | Before | After |
+    |---|---|---|
+    | Checkout | 235 | 116 |
+    | Index | 234 | 97 |
+    | Product | 249 | 114 |
+    | kiro.dev | 1,272 | 531 |
+
+  - **Removed tests:** only the raw-role and array-order properties the prompt said to replace.
+  - **Suites:** typecheck is clean. Core **729**, integration 120, MCP 184, web 647, e2e 145, replay 25, VERIFY PASSED.

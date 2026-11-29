@@ -1,4 +1,5 @@
 import type { AXNode, RawAudit } from '../../types.js'
+import type { FixContext } from '../explanation.js'
 import { generateExplanation, generateFix, generatePersona } from '../explanation.js'
 import { announce } from '../speech.js'
 import type { UnclassifiedHaunting } from '../types.js'
@@ -35,6 +36,19 @@ function onlyContentIsImage(raw: RawAudit, node: AXNode): boolean {
   return !hasText && !axText
 }
 
+function fixContext(raw: RawAudit, id: number, role: string): FixContext {
+  const dom = raw.domNodes[String(id)]
+  const a = dom?.attrs ?? {}
+  return {
+    role,
+    ...(dom !== undefined ? { tag: dom.tag } : {}),
+    ...(a.id !== undefined ? { elementId: a.id } : {}),
+    ...(a.type !== undefined ? { inputType: a.type } : {}),
+    ...(a.class !== undefined ? { className: a.class } : {}),
+    ...(a.href !== undefined ? { href: a.href } : {}),
+  }
+}
+
 /** Detector 1: an AX node with an interactive role and an empty accessible name. */
 export function detectNamelessSpirit(raw: RawAudit): UnclassifiedHaunting[] {
   const out: UnclassifiedHaunting[] = []
@@ -56,7 +70,7 @@ export function detectNamelessSpirit(raw: RawAudit): UnclassifiedHaunting[] {
       htmlSnippet: snippet(raw, id),
       explanation: generateExplanation('NamelessSpirit', { role }),
       persona: generatePersona('NamelessSpirit'),
-      fix: generateFix('NamelessSpirit', { role }),
+      fix: generateFix('NamelessSpirit', fixContext(raw, id, role)),
     })
   }
   return out

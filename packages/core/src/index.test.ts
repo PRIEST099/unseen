@@ -26,6 +26,7 @@ describe('public API of @the-unseen/core (finding 42)', () => {
       'auditHtmlAndClassify',
       'auditUrl',
       'buildSpeechTrack',
+      'classify',
       'generateExplanation',
       'generateFix',
       'generatePersona',
