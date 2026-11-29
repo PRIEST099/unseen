@@ -1,103 +1,101 @@
-# Handoff: continuing THE UNSEEN with your own Kiro
+# Handoff: where THE UNSEEN stands, and how to continue it
 
-This guide is for a teammate who continues the build with their own Kiro account and credits, using Claude Code as a planning and verification assistant.
+This guide is for a teammate who picks the project up, with their own Kiro account and Claude Code as a planning and verification assistant. It describes the state on **29 November 2026**. The deadline is **Fri 4 Dec 2026, 2:00 PM PT**.
 
 ## 1. What this project is
-**THE UNSEEN** is a haunted web-accessibility auditor for Kiroween 2026. The deadline is **Fri 4 Dec 2026, 2:00 PM PT**. You paste a URL and see the site the way a screen-reader or keyboard user experiences it. Each WCAG 2.2 failure becomes a "haunting": Nameless Spirit, The Fog, Cursed Loop and so on.
+**THE UNSEEN** is a haunted web-accessibility auditor, our Kiroween 2026 entry (category: **Costume Contest**). You paste a URL and it reads the page the way a screen reader and a keyboard user meet it. Each WCAG 2.2 failure it detects becomes a "haunting" (Nameless Spirit, The Fog, Cursed Loop and so on), shown in four views: Spirit Sight, Keyboard walk, Whisper walk and Daylight. It also runs inside Kiro: an MCP server and a Kiro Power, whose "ghost gate" Stop hook stops Kiro from ending a turn while a critical haunting remains. **Night Shift** is our separate Kiro Crew app (four agents that patrol a site overnight).
 
 Read, in this order:
-1. `CLAUDE.md`: the division of labour. **The team directs; Claude Code drafts the instructions to Kiro and verifies the results; Kiro writes the code, except the labelled exceptions in the table below.**
-2. `docs/brief/PRODUCT_BRIEF.md`: the vision, demo script and prize strategy.
-3. `docs/brief/prompts/README.md`: the run queue, with model, rough credit cost and review gate for each run.
-4. `docs/brief/KIRO_SESSION_LOG.md`: what every past run did, including failures.
+1. `CLAUDE.md`: who writes what. **The team directs, Kiro writes the code, Claude Code drafts the instructions to Kiro and verifies the results.** The labelled exceptions are listed in the README ("Honest notes") and the session log.
+2. `README.md`: what the product does, how to run it, the test counts, and "What kiro.dev taught THE UNSEEN".
+3. `docs/brief/KIRO_SESSION_LOG.md`: every run so far (1 to 54), failures included. The last entries cover 28–29 November.
+4. `.kiro/steering/hauntings.md`: the source of truth for every haunting rule, severity, score and speech line.
 
-## 2. Current state (as of 2026-11-24)
-| Piece | State | Built by |
-|---|---|---|
-| Steering (`.kiro/steering/`, 6 docs) | Done. Drift fixed in run 10 | Kiro; run 10 Step 0.4–0.6 by Claude Code |
-| `audit-engine` spec (`.kiro/specs/audit-engine/`) | Done: 15 requirements, **16/16 tasks ticked** | Kiro |
-| Cursed Shop (`apps/cursed-shop`) | **Done and verified** (run 09, merged in #1). `npm run verify` passes; all 30 golden counts match | Kiro |
-| `packages/core` tasks 1–4 | Done | Kiro |
-| `packages/core` tasks 5–8 (BrowserPool, PageLoader, AX tree, axe) | Done, PR #2 | **Claude Code** (Kiro hit the monthly limit mid-run) |
-| `packages/core` tasks 9–16 (collectors, Tab walker, `auditUrl`/`auditHtml`, determinism) | Done, PR #3 | **Claude Code** (no Kiro credits) |
-| Tests | `npm run typecheck` clean; Vitest 62/62; Playwright 20/20 | |
-| **Next run: 12** | `12-spec-haunting-classifier.md` | |
+## 2. Where everything is
+| What | Where |
+|---|---|
+| Main repo (public, MIT) | https://github.com/PRIEST099/unseen |
+| Night Shift (Kiro Crew app) | https://github.com/PRIEST099/night-shift |
+| Live demo, replay edition (no install) | https://priest099.github.io/unseen/ (redeploys from `main` via `.github/workflows/replay-pages.yml`) |
+| Demo video v4.1 (2:59, public) | https://youtu.be/eo66tzPamDY |
+| Blog post (Bonus Blog Prize) | https://medium.com/@ahadic044/your-website-might-be-silent-to-some-customers-we-built-a-tool-that-lets-you-hear-it-95249934a878 |
+| Devpost submission | Draft "THE UNSEEN" in Kiroween 2026; both of us are on the team |
+| Devpost text, as pasted | `docs/brief/submission/devpost-description.md` (the "About the project" text) and `devpost-additional-info.md` |
+| Devpost gallery images and captions | `docs/brief/submission/devpost-gallery/` (`CAPTIONS.md` gives the upload order) |
+| Blog text and its 13 images | `docs/brief/submission/blog-post.md` and `docs/brief/submission/blog-images/` (`source/` re-renders the diagrams and retakes the screenshots) |
+| Video source (Remotion) | **Not in git.** It is on the owner's machine in `D:\kiroween 2026\unseen-video`. Ask the owner if the video needs changing. |
+| Instructions sent to Kiro | `docs/brief/prompts/NN-*.md` (one file per run) |
 
-**Open PRs, stacked. Merge in order with merge commits, not squash:**
-- [#2](https://github.com/PRIEST099/unseen/pull/2) is the run 10 branch, now based on `main`.
-- [#3](https://github.com/PRIEST099/unseen/pull/3) is the run 11 branch, based on #2's branch.
-- Merging #2 first makes #3's diff collapse to run 11 only.
+## 3. Current state (29 November 2026)
+**Built and verified:**
+- Audit engine, classifier, safe fetcher (SSRF guard proxy), the four views, the MCP server and the Kiro Power with the ghost gate. The ghost gate was tested live in a real Kiro CLI session (score 15 → 0).
+- The Cursed Shop ("Hollow & Vine"), with 97 golden hauntings checked by `apps/cursed-shop/verify.mjs`.
+- The app audits itself: zero hauntings on 12 routes, or the end-to-end suite fails.
+- The replay edition has four recorded samples: three Cursed Shop pages and a real audit of **kiro.dev** (score 23, 4 findings, 2 confirmed barriers).
+- **1,855 automated tests**: core 715 unit + 120 real-browser, MCP 184 unit + 35 integration, web 633 unit + 143 end-to-end + 25 replay.
+- Night Shift: a real unattended run fixed a planted icon-only "Buy now" button (25 November).
 
-### ⚠️ Decision before submission: hand-written code in PRs #2 and #3
-The hackathon requires the project to be built with Kiro, and `CLAUDE.md` says only Kiro writes code. Tasks 5–16 were written by Claude Code because the teammate's Kiro account had run out of credits. Every commit, both PR bodies and `KIRO_SESSION_LOG.md` say so openly. Now that there are Kiro credits again, pick one option:
+**Drafted, not yet sent to Kiro** (from a simulated-judge review on 29 November):
+- `docs/brief/prompts/55-audit-view-ux-pass.md` covers:
+  - the view switcher hidden at the bottom of Spirit Sight;
+  - severity words that are never explained on screen;
+  - markers with no visible names;
+  - a slimmer banner and the logo clipped at 375 px;
+  - styling for disabled controls;
+  - Whisper walk speeds and "next haunting" buttons;
+  - making the sample refresh atomic.
 
-1. **Kiro reviews and adopts (recommended, cheaper).** Send Kiro a review run, `docs/brief/prompts/19-kiro-review-runs-10-11.md`. Kiro reads tasks 5–16 against the spec and steering, fixes anything wrong, and adds what's missing. Everything it changes is then Kiro-written, and the log shows Kiro verified the rest. Estimate: 30–60 credits.
-2. **Kiro rebuilds.** Revert the Claude-written files and re-send `18-run-10-resume.md` and `11-impl-audit-engine-9-16.md`. This is the purest route, but costs about 100–150 credits and time we may need for the UI (14b).
+  It is lower risk; send it first.
+- `docs/brief/prompts/56-real-speech-and-specific-fixes.md` covers:
+  - the Whisper walk speaking raw Chromium role names ("StaticText", "InlineTextBox"), repeating text and reading out of order;
+  - fix examples that are generic rather than built from the real element.
 
-Whichever you pick, keep the honesty notes in the session log; judges read it.
+  It also touches the steering file and re-classifies the recorded samples without re-auditing, so review the result carefully.
 
-### Findings worth knowing (from runs 10–11)
-- `safe-fetch.ts` (task 3) used `route.abort('blocked')`, which is not a valid Playwright error code, so every blocked request threw. It was fixed to `'blockedbyclient'` in PR #3. The other safe-fetch gaps in `review-notes/safe-fetch-review-1.md` still stand (runs 13/13b).
-- CDP AX nodes of role `InlineTextBox` have no `backendDOMNodeId`. They are kept, and the exemption is recorded in `design.md` Req 5.2.
-- `trapRegionNodeIds` holds the region element (the dialog or common ancestor) followed by the cycle members.
-- Chromium ids differ per renderer, so the determinism test canonicalises them. The screenshot SHA can differ (font rasterisation) and is recorded, not failed.
-- On macOS both the `chromium` channel and the bundled headless shell work. Windows still needs `UNSEEN_CHROMIUM_CHANNEL=chromium` (see `local-env.md`).
+**Known weak spots that judges noticed:** the Kiro moments in the video are motion-graphic replays of logs, not screen recordings; and how much was written by Claude Code rather than Kiro (all of it is disclosed).
 
-### Kiro CLI notes from the teammate's machine
-- `/usage` can't be read headless. Sending it as a headless prompt spends credits and returns nothing, so check it in an interactive `kiro-cli chat`.
-- Two errors to expect:
-  - `ClientThrottleError`: you are sending too fast. Wait about 5 minutes and re-send.
-  - `UsageLimitReachedError`: the monthly credits are gone. Log what was finished, then check the files.
-- Write Kiro's output log **outside the repo** (for example `../kiro-logs/runNN.log`). The OS can clear the scratchpad.
+## 4. Submission status (Devpost draft, not submitted)
+Filled in and saved:
+- the description, video link and gallery (11 images, in order, with captions);
+- the testing instructions and the technology answer;
+- the Crew app description, the 2025 registration ("Yes!") and the Medium blog link;
+- the Startup founder confirmation and the student details.
 
-## 3. One-time setup
+Personal details (emails, LinkedIn) live **only** in the Devpost form, never in this repo.
+
+Still to do:
+- **Social Blitz:** a post on any social platform that **starts with** `#KiroweenHackathon26` and says your favourite thing about Kiro and how it changed how you work. It is judged on original thought versus AI writing, so write it yourselves, then put its URL in the Devpost form.
+- **Submit** before the deadline. Nothing is submitted yet.
+- Optional, if time allows: send run 55 (then 56), re-run every suite, push, and update the README test counts and `devpost-description.md` if they change.
+
+## 5. One-time setup
 ```bash
-git clone <repo-url> && cd the-unseen
+git clone https://github.com/PRIEST099/unseen && cd unseen
 npm install
-npx playwright install chromium
-cd packages/core && npm run typecheck && npx vitest --run && npx playwright test   # expect 62 + 20 passing
+npx playwright install chromium          # on Windows, if the headless shell fails: --no-shell and set UNSEEN_CHROMIUM_CHANNEL=chromium
+npm run build
+npm test                                  # all workspaces
+npm run e2e -w @the-unseen/web            # 143 end-to-end tests, about 7 minutes
+npm run build:replay -w @the-unseen/web && npm run e2e:replay -w @the-unseen/web   # 25 replay tests
+node apps/cursed-shop/verify.mjs          # must print VERIFY PASSED
 ```
-- **Kiro CLI:** install it from kiro.dev, then run `kiro-cli login` (device flow in the browser; no API key needed). Check your credits with `/usage` in an interactive `kiro-cli chat`; the counter lags by a few minutes.
-- **Hackathon credits:** each teammate can request Kiro credits through the Devpost credit form linked on the Kiroween page.
-- **Chromium channel:** if `npx playwright install chromium` cannot fetch the headless shell (it fails on the owner's Windows machine), use `npx playwright install chromium --no-shell` and launch with `channel: 'chromium'`. `BrowserPool` reads `UNSEEN_CHROMIUM_CHANNEL` (an empty string means the bundled build), and so do the probes and `playwright.config.ts`. See `docs/brief/review-notes/local-env.md`.
+- **Kiro CLI:** install it from kiro.dev, then `kiro-cli login`. Check credits with `/usage` in an interactive `kiro-cli chat` (it can't be read headless).
+- Windows quirks are in `docs/brief/review-notes/local-env.md`.
 
+## 6. Adding a new idea: the loop for each run
+1. **Claim it.** Tell the owner, and add a "Run NN · started" line to `KIRO_SESSION_LOG.md`, so two people never send the same run. Take the next free number (57 onwards).
+2. **Write the instruction** as `docs/brief/prompts/NN-short-name.md`. Say exactly what to change, what must not change (the 97 golden hauntings, the zero-haunting self-audit, the steering rules), and which suites to run at the end. Runs 52–56 are good models.
+3. **Send it to Kiro headless** from the repo root, with the output logged outside the repo:
+   ```bash
+   UNSEEN_CHROMIUM_CHANNEL=chromium kiro-cli chat --v3 --no-interactive --trust-workspace --agent unseen-builder --model auto < docs/brief/prompts/NN-short-name.md > ../kiro-logs/runNN.log 2>&1
+   ```
+   The `unseen-builder` agent can write code and run tests, but git commit and push are denied.
+4. **Verify independently.** Run the suites yourself (section 5) and look at the result in a browser. Kiro's own summary can over-claim; its first Cursed Shop "passed" while most hauntings didn't fire.
+5. **If something is wrong,** write a follow-up instruction (NNb) with the evidence and send that. **Do not edit app code by hand.**
+6. **Log it** in `KIRO_SESSION_LOG.md` (append only): the file, command, what Kiro produced and what your checks found. Judges read this log.
+7. **Commit and push** after the checks pass. Pushing `main` redeploys the replay edition. Never force-push `main`. Our commits carry no AI co-author line.
 
-## 4. The loop for each run
-1. **Claim the run.** Create a branch (`kiro/run-09-cursed-shop-finish`), add a "Run NN · started" line to the session log, and tell the owner. Then two people never send the same prompt.
-2. **Send the prompt to Kiro headless** from the repo root.
-   - bash:
-     ```bash
-     kiro-cli chat --v3 --no-interactive --trust-workspace --trust-tools=fs_read,fs_write,execute_bash --model auto < docs/brief/prompts/09-cursed-shop-finish.md
-     ```
-   - PowerShell:
-     ```powershell
-     Get-Content -Raw docs/brief/prompts/09-cursed-shop-finish.md | kiro-cli chat --v3 --no-interactive --trust-workspace --trust-tools=fs_read,fs_write,execute_pwsh --model auto
-     ```
-   - Spec-creation runs 12, 13, 14 and 15 add `--mode spec`; implementation runs (12b–15b) do not. Use the model listed in the queue.
-   - Long runs: run in the background and capture the output to a file outside the repo.
-3. **Verify independently. Do not trust Kiro's own summary.** Run the tests yourself. For the Cursed Shop, run the probes in `docs/brief/review-notes/probes/` (Tab walk with the escape test, axe, CDP `Accessibility.getFullAXTree`; see their README) and compare against `apps/cursed-shop/expected-hauntings.json`. Kiro's first Cursed Shop claimed success while most hauntings did not fire.
-4. **If something is wrong,** write a fix instruction under the next free number (e.g. `docs/brief/prompts/18-cursed-shop-fix-3.md`) with evidence, add a row for it in `prompts/README.md`, and add a review note in `docs/brief/review-notes/`. Send that to Kiro. **Do not edit app code yourself.**
-5. **Log the run** in `KIRO_SESSION_LOG.md` (append only): the instruction file, command, model, credits used, what Kiro produced, and what your verification found. This log becomes the Kiro write-up that judges read, so keep it honest, including failures.
-6. **Commit and push your branch, then open a PR to `main`.** Commit only after verification passes, or after logging a partial result. Never force-push `main`.
-
-## 5. Credit tips
-- A spec run costs about 15–30 credits. An implementation run costs about 20–80. The queue README has an estimate for each run.
-- **If credits are tight,** put a priority order at the top of the prompt and ask Kiro to save after each item (as run 08 did), so a cut-off still leaves usable work.
-- Cheap models (`claude-haiku-4.5`, about 0.4×) suit mechanical fix passes. Use `claude-sonnet-4.5` for the security and classifier specs.
-- When Kiro stops with `UsageLimitReachedError`, log what was finished and check the files: Kiro's partial summaries can over-claim.
-
-## 6. Splitting work with the owner
-Coordinate on chat; the session log claim line is the source of truth. A natural split once credits exist on both sides:
-- **Teammate:** runs 09 → 10 → 11 (Cursed Shop and audit engine), then 13/13b (safe-fetch).
-- **Owner:** 12/12b (classifier), 14/14b (UI), 15/15b (MCP and Power).
-- Run 16 (deploy) needs the owner's hosting account. Run 17 (Night Shift) goes in a separate repo and is cut first if time runs short.
-
-Runs 12b and 14b depend on 11 (they need real `RawAudit` fixtures), so 09–11 is the critical path.
-
-## 7. Hackathon submission checklist (owner submits)
-- Public repo with the MIT license visible in the GitHub About section
-- `.kiro/` committed
-- A live URL
-- A public YouTube video under 3 minutes
-- A Kiro write-up, built from the session log
-- Optional: blog post. The social post is written by the owner personally.
+## 7. Kiro CLI notes
+- `ClientThrottleError`: you're sending too fast. Wait about 5 minutes and re-send.
+- `UsageLimitReachedError`: credits are gone. Log what finished, then check the files, because partial summaries over-claim.
+- If credits are tight, put a priority order at the top of the instruction and ask Kiro to finish each item before starting the next.

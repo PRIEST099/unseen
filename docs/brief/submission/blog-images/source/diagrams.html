@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>diagrams</title>
+<style>
+:root{--ink:#12101a;--panel:#1d1a28;--line:#3a3550;--bone:#f1ead8;--mist:#b9b2c9;--ecto:#7ff5c8;--ember:#ff7a6b;--gilt:#e6b85c;--violet:#a98bff}
+*{box-sizing:border-box}body{margin:0;background:#000;font-family:"Segoe UI",Inter,system-ui,sans-serif;color:var(--bone)}
+.fig{width:1600px;height:900px;background:radial-gradient(1200px 700px at 30% 0%,#221d33 0%,var(--ink) 60%);padding:56px 64px;position:relative;overflow:hidden;margin-bottom:20px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:46px;margin:0 0 6px;color:var(--gilt);letter-spacing:.5px}
+.sub{font-size:24px;color:var(--mist);margin:0 0 38px}
+.row{display:flex;align-items:stretch;gap:0}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:22px 24px;font-size:22px;line-height:1.35}
+.box b{display:block;font-size:26px;margin-bottom:8px;color:var(--bone)}
+.box small{display:block;color:var(--mist);font-size:19px}
+.ecto{border-color:var(--ecto)}.ember{border-color:var(--ember)}.gilt{border-color:var(--gilt)}.violet{border-color:var(--violet)}
+.arrow{display:flex;align-items:center;justify-content:center;width:64px;color:var(--mist);font-size:40px;flex:none}
+.col{display:flex;flex-direction:column;gap:14px}
+.tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:18px;font-weight:700;margin:4px 6px 0 0;border:2px solid}
+.foot{position:absolute;left:64px;right:64px;bottom:34px;font-size:19px;color:var(--mist)}
+.big{font-size:64px;font-weight:800;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+</style></head><body>
+
+<!-- 1: audit pipeline -->
+<div class="fig" id="d1">
+<h1>How one audit works</h1>
+<p class="sub">Every haunting comes from real browser data. No AI guesses inside the detector.</p>
+<div class="row" style="height:520px">
+ <div class="box gilt" style="width:250px;align-self:center"><b>A URL</b>Any public page<small>or an HTML file inside Kiro</small></div>
+ <div class="arrow">→</div>
+ <div class="box" style="width:300px;align-self:center"><b>Real Chromium</b>Headless, behind a guard<small>All traffic goes through a proxy set up for that one audit. It blocks private networks, cloud metadata and redirects back to the server</small></div>
+ <div class="arrow">→</div>
+ <div class="col" style="width:300px;justify-content:center">
+  <div class="box ecto"><b>Accessibility tree</b><small>what a screen reader is told</small></div>
+  <div class="box ecto"><b>axe-core</b><small>industry-standard rule checks</small></div>
+  <div class="box ecto"><b>A real Tab walk</b><small>where the keyboard can go, and where it gets stuck</small></div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="box violet" style="width:330px;align-self:center"><b>The classifier</b>Rules from <code>hauntings.md</code><small>10 haunting types, each tied to WCAG 2.2, with severity, who it hurts, the broken HTML and a fix. Plus one Haunting Score (lower is better).</small></div>
+</div>
+<div class="foot">Results open in four views: Spirit Sight (marks on the page), Keyboard walk, Whisper walk (what a screen reader says) and Daylight (a plain, exportable report).</div>
+</div>
+
+<!-- 2: ghost gate -->
+<div class="fig" id="d2">
+<h1>The ghost gate inside Kiro</h1>
+<p class="sub">A Stop hook that THE UNSEEN's Kiro Power installs in your project (one command: <code>unseen-mcp install-hooks</code>).</p>
+<div class="row" style="height:300px">
+ <div class="box" style="width:300px;align-self:center"><b>Kiro edits a page</b><small>for example: add a quantity field to a checkout</small></div>
+ <div class="arrow">→</div>
+ <div class="box gilt" style="width:300px;align-self:center"><b>Kiro tries to stop</b><small>the Stop hook fires before the turn can end</small></div>
+ <div class="arrow">→</div>
+ <div class="box ecto" style="width:330px;align-self:center"><b>Audit in a real browser</b><small>the dev server if one is set, otherwise the changed HTML files</small></div>
+ <div class="arrow">→</div>
+ <div class="col" style="width:330px;justify-content:center">
+  <div class="box ember"><b>Critical haunting left?</b>Block the turn.<small>Kiro is told to fix the source and audit again.</small></div>
+  <div class="box ecto"><b>None left?</b>The turn ends.</div>
+ </div>
+</div>
+<div class="box" style="margin-top:44px;font-size:23px;max-width:1380px"><b style="color:var(--gilt)">What happened in a real Kiro CLI session</b>Kiro added the field, noticed the checkout button had no name, and said "I can add it if you want". Then it tried to stop. The gate blocked it. Kiro named the button, and the score went from <b style="display:inline;color:var(--ember)">15</b> to <b style="display:inline;color:var(--ecto)">0</b>.<small style="margin-top:10px">The hook did not fire again by itself after that extra turn, so the gate was re-run by hand: "gate passed (score 0, before 15)". After 5 blocks in a row the gate gives up, so it can't trap Kiro forever.</small></div>
+</div>
+
+<!-- 3: night shift -->
+<div class="fig" id="d3">
+<h1>Night Shift: four Kiro Crew agents</h1>
+<p class="sub">Each agent gets only the tools for its role. None has a shell or general file access.</p>
+<div class="row" style="height:330px">
+ <div class="box gilt" style="width:300px"><b>Warden</b>Leads the patrol<small>Runs the others one step at a time and writes the morning report. Never edits source.</small></div>
+ <div class="arrow">→</div>
+ <div class="box ecto" style="width:300px"><b>Seer</b>Finds new ghosts<small>Audits each site with THE UNSEEN and returns only new or worse hauntings.</small></div>
+ <div class="arrow">→</div>
+ <div class="box violet" style="width:300px"><b>Scribe</b>Drafts one fix<small>One small source fix, in a copy of the site. Never hides a problem with aria-hidden.</small></div>
+ <div class="arrow">→</div>
+ <div class="box ember" style="width:300px"><b>Exorcist</b>Keeps or rejects<small>Re-audits. Keeps the fix only if the ghost is gone and nothing new appeared.</small></div>
+</div>
+<div class="box" style="margin-top:40px;font-size:23px;max-width:1380px"><b style="color:var(--gilt)">A real unattended run (25 November 2026)</b>A regression shipped an icon-only "Buy now" button. The crew found it, added <code>aria-label="Buy now"</code>, and kept the fix on the first attempt. Nobody clicked approve during the run: the night job was pre-approved. The fix went to a local copy, not a live site.</div>
+</div>
+
+<!-- 4: kiro.dev funnel -->
+<div class="fig" id="d4">
+<h1>What auditing kiro.dev taught us</h1>
+<p class="sub">Our first scan of a real, modern site was mostly wrong. Fixing that made the tool better.</p>
+<div class="row" style="gap:20px;height:560px;align-items:flex-end">
+ <div class="box ember" style="width:280px;height:100%"><div class="big" style="color:var(--ember)">64</div><b>first scan</b><small>hauntings reported on kiro.dev, 28 November</small></div>
+ <div class="box" style="width:280px;height:96%"><div class="big">35</div><b>wrong from the data</b><small>no-size elements in collapsed menus and a closed cookie dialog, hidden links, the page's &lt;head&gt;</small></div>
+ <div class="box" style="width:280px;height:92%"><div class="big" style="font-size:52px">25 of 29</div><b>false alarms, checked by hand</b><small>correct patterns our rules misread, such as focus rings on a child element and screen-reader-only text</small></div>
+ <div class="box gilt" style="width:280px;height:62%"><div class="big" style="color:var(--gilt)">4</div><b>findings now</b><small>score 23, after Kiro fixed our rules in two runs</small></div>
+ <div class="box ecto" style="width:280px;height:50%"><div class="big" style="color:var(--ecto)">2</div><b>real barriers</b><small>each confirmed by hand on the live site</small></div>
+</div>
+<div class="foot">Our haunted demo shop still showed exactly the same 97 hauntings after every fix, so nothing real was lost. The slowest audit step on kiro.dev went from 9.8 s to 0.2 s.</div>
+</div>
+
+<!-- 5: where the idea goes -->
+<div class="fig" id="d5">
+<h1>The pattern travels further than one tool</h1>
+<p class="sub">Make an invisible failure something you can see and hear, then stop the agent that writes code from shipping it.</p>
+<div class="grid">
+ <div class="box ecto"><b>Pull requests</b><small>Comment hauntings on each change, before it merges. (On our roadmap.)</small></div>
+ <div class="box ecto"><b>Any MCP-capable agent</b><small>THE UNSEEN's audit is an MCP server, a standard many coding agents can call.</small></div>
+ <div class="box ecto"><b>Site builders and themes</b><small>Shop themes, CMS and no-code builders could check each page before it is published.</small></div>
+ <div class="box gilt"><b>Other "invisible" quality gates</b><small>The same stop-and-check hook could hold an agent to a performance budget, a security rule or a privacy rule.</small></div>
+ <div class="box gilt"><b>Teaching empathy</b><small>Hearing your own page through a screen reader teaches faster than reading a rule number.</small></div>
+ <div class="box gilt"><b>Small businesses and public services</b><small>Checkouts, booking pages and e-government forms are where a silent button costs real people the most.</small></div>
+</div>
+<div class="foot">Ideas, not features: only the MCP server exists today. Automated checks also find only part of the problem; people who use assistive technology are still the real test.</div>
+</div>
+
+</body></html>

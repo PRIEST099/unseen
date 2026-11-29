@@ -85,3 +85,15 @@ There is no pre-existing project code. Everything was built during the Submissio
 - A few small config edits by Claude Code, each logged.
 
 The demo video was assembled with Remotion and narrated by Kokoro TTS.
+
+## As saved on Devpost (29 November 2026, draft, not submitted)
+These differ from the drafts above or were added later. Personal details are in the form only.
+- **Bonus prizes:** Startup Project, Best Student, Best Kiro Crew App, Social Blitz, Blog Prize. Ghost of Kiroween Past is decided by the "registered for Kiroween 2025" answer, set to "Yes!".
+- **Submitter type:** Team.
+- **Startup:** the owner confirms being the founder of Pluraloop Technologies Ltd (Kigali), with a LinkedIn profile and https://pluraloop.rw.
+- **Best Student:** both team members are final-year students at a recognised university, with programmes, student emails and LinkedIn profiles given. Category: Costume Contest.
+- **Kiro Crew:** the repo URL plus a feature description of the four agents, the MCP-only tool access, the deterministic CLI and the real unattended run.
+- **Testing instructions:** step 6 opens the kiro.dev card.
+- **Kiro requirement answer:** adds that the gate was re-run by hand after the fix (passed), and a paragraph on how the kiro.dev audit improved the detectors (runs 52–54).
+- **Blog:** the Medium URL. **Social Blitz:** still empty; the team writes that post.
+- **Gallery:** the 11 images in `devpost-gallery/`, in the `CAPTIONS.md` order, with captions. Caption 4 was reworded so it doesn't overclaim ("each failure THE UNSEEN detects").
