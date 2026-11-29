@@ -1038,3 +1038,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
     - the severity key and the "What the markers mean" legend render.
 - **Minor, for later:** on mobile there is still about 100 px of empty space between "Open Spirit Sight" and "Audit another site". That is the status line's reserved height.
 - **Credits:** 27.82 of the teammate's 4,000 `kiroween26` bonus credits were used. That is the full balance before run 56, and includes the stopped first send (about nothing). The credits expire in 32 days.
+
+## 2026-11-29 · Run 56 · started (teammate irumvag, own Kiro credits)
+- Branched from `kiro/run-55-audit-view-ux-pass` (PR #4), because run 56 builds on run 55's `build-samples.mjs`.
