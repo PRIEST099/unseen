@@ -73,11 +73,11 @@
             "speech": "Your email address, edit text, required",
             "speechNote": "name disappears when typing",
             "htmlSnippet": "<input type=\"email\" placeholder=\"Your email address\" required=\"\" style=\"\">",
-            "explanation": "Form field uses its placeholder as its label. The placeholder text \"Your email address\" disappears when the user types.",
+            "explanation": "Form field gets its accessible name only from its placeholder \"Your email address\": no <label>, aria-label or aria-labelledby is tied to it, so a caption shown next to it is not announced. The placeholder also disappears when the user types.",
             "persona": "As a screen-reader user, I do not know what this field is for.",
             "fix": {
-              "instruction": "Add a visible <label> tied to the field. Keep the placeholder only as an example value.",
-              "codeSnippet": "<label for=\"email\">Email address</label>\n<input id=\"email\" type=\"email\" autocomplete=\"email\">"
+              "instruction": "Tie the field to its visible caption: make the caption a <label for> the field (or point aria-labelledby at it). Keep the placeholder only as an example value.",
+              "codeSnippet": "<label for=\"field-id\">Field name</label>\n<input id=\"field-id\" type=\"email\" placeholder=\"Your email address\" autocomplete=\"email\">"
             },
             "severity": "Wraith",
             "isPrimary": false,
@@ -118,8 +118,8 @@
         "explanation": "Interactive element has no accessible name. Screen readers announce only \"button\", leaving users unable to identify its purpose.",
         "persona": "As a screen-reader user, I cannot tell what this control does.",
         "fix": {
-          "instruction": "Give the control an accessible name: visible text, or an aria-label when it only shows an icon.",
-          "codeSnippet": "<button type=\"button\" aria-label=\"Describe the action\">…</button>"
+          "instruction": "Name it after what it does (for example Search or Open cart), not what the icon looks like.",
+          "codeSnippet": "<button class=\"icon-btn\" aria-label=\"(what it does, e.g. Search)\">…</button>"
         },
         "isPrimary": true,
         "secondary": [],
@@ -157,8 +157,8 @@
         "explanation": "Interactive element has no accessible name. Screen readers announce only \"button\", leaving users unable to identify its purpose.",
         "persona": "As a screen-reader user, I cannot tell what this control does.",
         "fix": {
-          "instruction": "Give the control an accessible name: visible text, or an aria-label when it only shows an icon.",
-          "codeSnippet": "<button type=\"button\" aria-label=\"Describe the action\">…</button>"
+          "instruction": "Name it after what it does (for example Search or Open cart), not what the icon looks like.",
+          "codeSnippet": "<button class=\"icon-btn\" aria-label=\"(what it does, e.g. Search)\">…</button>"
         },
         "isPrimary": true,
         "secondary": [],
@@ -202,8 +202,8 @@
         "explanation": "Interactive element has no accessible name. Screen readers announce only \"link\", leaving users unable to identify its purpose.",
         "persona": "As a screen-reader user, I cannot tell what this control does.",
         "fix": {
-          "instruction": "Give the link an accessible name: visible text, or an aria-label when it only shows an icon.",
-          "codeSnippet": "<a href=\"/page\" aria-label=\"Descriptive link name\">…</a>"
+          "instruction": "Name it after what it does (for example Search or Open cart), not what the icon looks like.",
+          "codeSnippet": "<a class=\"social-link\" href=\"#\" aria-label=\"(what it does, e.g. Search)\">…</a>"
         },
         "isPrimary": true,
         "secondary": [],
@@ -245,11 +245,11 @@
         "speech": "john@example.com, edit text, required",
         "speechNote": "name disappears when typing",
         "htmlSnippet": "<input type=\"email\" id=\"email\" name=\"email\" class=\"placeholder-only\" placeholder=\"john@example.com\" required=\"\" style=\"\">",
-        "explanation": "Form field uses its placeholder as its label. The placeholder text \"john@example.com\" disappears when the user types.",
+        "explanation": "Form field gets its accessible name only from its placeholder \"john@example.com\": no <label>, aria-label or aria-labelledby is tied to it, so a caption shown next to it is not announced. The placeholder also disappears when the user types.",
         "persona": "As a screen-reader user, I do not know what this field is for.",
         "fix": {
-          "instruction": "Add a visible <label> tied to the field. Keep the placeholder only as an example value.",
-          "codeSnippet": "<label for=\"email\">Email address</label>\n<input id=\"email\" type=\"email\" autocomplete=\"email\">"
+          "instruction": "Tie the field to its visible caption: make the caption a <label for> the field (or point aria-labelledby at it). Keep the placeholder only as an example value.",
+          "codeSnippet": "<label for=\"email\">Email</label>\n<input id=\"email\" type=\"email\" placeholder=\"john@example.com\" autocomplete=\"email\">"
         },
         "isPrimary": true,
         "secondary": [],
@@ -291,11 +291,11 @@
         "speech": "1234 5678 9012 3456, edit text, required",
         "speechNote": "name disappears when typing",
         "htmlSnippet": "<input type=\"text\" id=\"cardNumber\" name=\"cardNumber\" class=\"placeholder-only\" placeholder=\"1234 5678 9012 3456\" required=\"\" maxlength=\"19\" style=\"\">",
-        "explanation": "Form field uses its placeholder as its label. The placeholder text \"1234 5678 9012 3456\" disappears when the user types.",
+        "explanation": "Form field gets its accessible name only from its placeholder \"1234 5678 9012 3456\": no <label>, aria-label or aria-labelledby is tied to it, so a caption shown next to it is not announced. The placeholder also disappears when the user types.",
         "persona": "As a screen-reader user, I do not know what this field is for.",
         "fix": {
-          "instruction": "Add a visible <label> tied to the field. Keep the placeholder only as an example value.",
-          "codeSnippet": "<label for=\"email\">Email address</label>\n<input id=\"email\" type=\"email\" autocomplete=\"email\">"
+          "instruction": "Tie the field to its visible caption: make the caption a <label for> the field (or point aria-labelledby at it). Keep the placeholder only as an example value.",
+          "codeSnippet": "<label for=\"cardNumber\">Card number</label>\n<input id=\"cardNumber\" type=\"text\" placeholder=\"1234 5678 9012 3456\">"
         },
         "isPrimary": true,
         "secondary": [],
@@ -20962,7 +20962,7 @@
   "speechTrack": [
     {
       "backendDOMNodeId": 22,
-      "text": "Hollow & Vine — Checkout, RootWebArea",
+      "text": "Hollow & Vine — Checkout, document",
       "box": null
     },
     {
@@ -20974,50 +20974,6 @@
         "y": 0,
         "width": 1280,
         "height": 79.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 62,
-      "text": "Secure Checkout, heading level 1",
-      "box": {
-        "backendDOMNodeId": 62,
-        "x": 60,
-        "y": 139.59375,
-        "width": 1160,
-        "height": 51.1875
-      }
-    },
-    {
-      "backendDOMNodeId": 125,
-      "text": "Shipping Information, heading level 2",
-      "box": {
-        "backendDOMNodeId": 125,
-        "x": 702,
-        "y": 254.78125,
-        "width": 486,
-        "height": 38.390625
-      }
-    },
-    {
-      "backendDOMNodeId": 17,
-      "text": "form",
-      "box": {
-        "backendDOMNodeId": 17,
-        "x": 702,
-        "y": 317.171875,
-        "width": 486,
-        "height": 1089.875
-      }
-    },
-    {
-      "backendDOMNodeId": 230,
-      "text": "content info",
-      "box": {
-        "backendDOMNodeId": 230,
-        "x": 0,
-        "y": 1570.640625,
-        "width": 1280,
-        "height": 359.34375
       }
     },
     {
@@ -21041,602 +20997,6 @@
         "width": 264.5,
         "height": 24.3125
       }
-    },
-    {
-      "backendDOMNodeId": 52,
-      "text": "button",
-      "box": {
-        "backendDOMNodeId": 52,
-        "x": 1124,
-        "y": 16,
-        "width": 40,
-        "height": 47.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 56,
-      "text": "button",
-      "box": {
-        "backendDOMNodeId": 56,
-        "x": 1180,
-        "y": 16,
-        "width": 40,
-        "height": 47.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 63,
-      "text": "Secure Checkout, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 67,
-      "text": "Order Summary, heading level 2",
-      "box": {
-        "backendDOMNodeId": 67,
-        "x": 92,
-        "y": 254.78125,
-        "width": 486,
-        "height": 38.390625
-      }
-    },
-    {
-      "backendDOMNodeId": 70,
-      "text": "unlabelled graphic, candle-midnight.svg",
-      "box": {
-        "backendDOMNodeId": 70,
-        "x": 92,
-        "y": 337.171875,
-        "width": 80,
-        "height": 80
-      }
-    },
-    {
-      "backendDOMNodeId": 78,
-      "text": "Remove, button",
-      "box": {
-        "backendDOMNodeId": 78,
-        "x": 521.234375,
-        "y": 337.171875,
-        "width": 56.765625,
-        "height": 88.9375
-      }
-    },
-    {
-      "backendDOMNodeId": 81,
-      "text": "unlabelled graphic, candle-lavender.svg",
-      "box": {
-        "backendDOMNodeId": 81,
-        "x": 92,
-        "y": 467.109375,
-        "width": 80,
-        "height": 80
-      }
-    },
-    {
-      "backendDOMNodeId": 89,
-      "text": "Remove, button",
-      "box": {
-        "backendDOMNodeId": 89,
-        "x": 521.234375,
-        "y": 467.109375,
-        "width": 56.765625,
-        "height": 88.9375
-      }
-    },
-    {
-      "backendDOMNodeId": 94,
-      "text": "Subtotal, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 96,
-      "text": "$60.00, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 99,
-      "text": "Shipping, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 101,
-      "text": "Free, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 104,
-      "text": "Tax, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 106,
-      "text": "$4.50, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 109,
-      "text": "Total, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 111,
-      "text": "$64.50, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 115,
-      "text": "Checkout with Secure Payment, button",
-      "box": {
-        "backendDOMNodeId": 115,
-        "x": 92,
-        "y": 854.75,
-        "width": 486,
-        "height": 60.140625
-      }
-    },
-    {
-      "backendDOMNodeId": 119,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 119,
-        "x": 92,
-        "y": 930.890625,
-        "width": 486,
-        "height": 21.75
-      }
-    },
-    {
-      "backendDOMNodeId": 126,
-      "text": "Shipping Information, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 129,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 129,
-        "x": 702,
-        "y": 317.171875,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 5,
-      "text": "First Name, edit text, required",
-      "box": {
-        "backendDOMNodeId": 5,
-        "x": 702,
-        "y": 350.765625,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 133,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 133,
-        "x": 953,
-        "y": 317.171875,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 6,
-      "text": "Last Name, edit text, required",
-      "box": {
-        "backendDOMNodeId": 6,
-        "x": 953,
-        "y": 350.765625,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 18,
-      "text": "john@example.com, edit text, required",
-      "note": "name disappears when typing",
-      "box": {
-        "backendDOMNodeId": 18,
-        "x": 702,
-        "y": 455.953125,
-        "width": 486,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 144,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 144,
-        "x": 702,
-        "y": 553.296875,
-        "width": 486,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 7,
-      "text": "Phone, edit text",
-      "box": {
-        "backendDOMNodeId": 7,
-        "x": 702,
-        "y": 586.890625,
-        "width": 486,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 148,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 148,
-        "x": 702,
-        "y": 658.484375,
-        "width": 486,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 8,
-      "text": "Street Address, edit text, required",
-      "box": {
-        "backendDOMNodeId": 8,
-        "x": 702,
-        "y": 692.078125,
-        "width": 486,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 153,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 153,
-        "x": 702,
-        "y": 763.671875,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 9,
-      "text": "Apartment, suite, etc., edit text",
-      "box": {
-        "backendDOMNodeId": 9,
-        "x": 702,
-        "y": 797.265625,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 157,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 157,
-        "x": 953,
-        "y": 763.671875,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 10,
-      "text": "ZIP Code, edit text, required",
-      "box": {
-        "backendDOMNodeId": 10,
-        "x": 953,
-        "y": 797.265625,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 162,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 162,
-        "x": 702,
-        "y": 868.859375,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 11,
-      "text": "City, edit text, required",
-      "box": {
-        "backendDOMNodeId": 11,
-        "x": 702,
-        "y": 902.453125,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 166,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 166,
-        "x": 953,
-        "y": 868.859375,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 12,
-      "text": "State, combo box, collapsed",
-      "box": {
-        "backendDOMNodeId": 12,
-        "x": 953,
-        "y": 902.453125,
-        "width": 235,
-        "height": 47
-      }
-    },
-    {
-      "backendDOMNodeId": 185,
-      "text": "Payment Method, heading level 2",
-      "box": {
-        "backendDOMNodeId": 185,
-        "x": 702,
-        "y": 1006.046875,
-        "width": 486,
-        "height": 38.390625
-      }
-    },
-    {
-      "backendDOMNodeId": 188,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 188,
-        "x": 702,
-        "y": 1068.4375,
-        "width": 486,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 13,
-      "text": "Name on Card, edit text, required",
-      "box": {
-        "backendDOMNodeId": 13,
-        "x": 702,
-        "y": 1102.03125,
-        "width": 486,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 19,
-      "text": "1234 5678 9012 3456, edit text, required",
-      "note": "name disappears when typing",
-      "box": {
-        "backendDOMNodeId": 19,
-        "x": 702,
-        "y": 1207.21875,
-        "width": 486,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 198,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 198,
-        "x": 702,
-        "y": 1278.8125,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 14,
-      "text": "Expiry, edit text, required",
-      "box": {
-        "backendDOMNodeId": 14,
-        "x": 702,
-        "y": 1312.40625,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 202,
-      "text": "LabelText",
-      "box": {
-        "backendDOMNodeId": 202,
-        "x": 953,
-        "y": 1278.8125,
-        "width": 235,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 15,
-      "text": "CVV, edit text, required",
-      "box": {
-        "backendDOMNodeId": 15,
-        "x": 953,
-        "y": 1312.40625,
-        "width": 235,
-        "height": 51.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 16,
-      "text": "Save this payment method for future orders, checkbox, unchecked",
-      "box": {
-        "backendDOMNodeId": 16,
-        "x": 702,
-        "y": 1389.015625,
-        "width": 13,
-        "height": 13
-      }
-    },
-    {
-      "backendDOMNodeId": 2,
-      "text": "Join Our Newsletter, dialog",
-      "box": {
-        "backendDOMNodeId": 2,
-        "x": 415,
-        "y": 280.609375,
-        "width": 450,
-        "height": 338.765625
-      }
-    },
-    {
-      "backendDOMNodeId": 234,
-      "text": "Hollow & Vine, heading level 4",
-      "box": {
-        "backendDOMNodeId": 234,
-        "x": 60,
-        "y": 1618.640625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 236,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 236,
-        "x": 60,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 92.1875
-      }
-    },
-    {
-      "backendDOMNodeId": 242,
-      "text": "link",
-      "box": {
-        "backendDOMNodeId": 242,
-        "x": 60,
-        "y": 1752.421875,
-        "width": 32,
-        "height": 32
-      }
-    },
-    {
-      "backendDOMNodeId": 247,
-      "text": "Facebook, link",
-      "box": {
-        "backendDOMNodeId": 247,
-        "x": 108,
-        "y": 1752.421875,
-        "width": 32,
-        "height": 32
-      }
-    },
-    {
-      "backendDOMNodeId": 250,
-      "text": "Pinterest, link",
-      "box": {
-        "backendDOMNodeId": 250,
-        "x": 156,
-        "y": 1752.421875,
-        "width": 32,
-        "height": 32
-      }
-    },
-    {
-      "backendDOMNodeId": 254,
-      "text": "Shop, heading level 4",
-      "box": {
-        "backendDOMNodeId": 254,
-        "x": 358,
-        "y": 1618.640625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 256,
-      "text": "list",
-      "box": {
-        "backendDOMNodeId": 256,
-        "x": 358,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 126.375
-      }
-    },
-    {
-      "backendDOMNodeId": 270,
-      "text": "About, heading level 4",
-      "box": {
-        "backendDOMNodeId": 270,
-        "x": 656,
-        "y": 1618.640625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 272,
-      "text": "list",
-      "box": {
-        "backendDOMNodeId": 272,
-        "x": 656,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 126.375
-      }
-    },
-    {
-      "backendDOMNodeId": 286,
-      "text": "Support, heading level 4",
-      "box": {
-        "backendDOMNodeId": 286,
-        "x": 954,
-        "y": 1618.640625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 288,
-      "text": "list",
-      "box": {
-        "backendDOMNodeId": 288,
-        "x": 954,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 126.375
-      }
-    },
-    {
-      "backendDOMNodeId": 302,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 302,
-        "x": 60,
-        "y": 1851.609375,
-        "width": 1160,
-        "height": 19.1875
-      }
-    },
-    {
-      "backendDOMNodeId": 304,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 304,
-        "x": 60,
-        "y": 1878.796875,
-        "width": 1160,
-        "height": 19.1875
-      }
-    },
-    {
-      "backendDOMNodeId": 40,
-      "text": "Hollow & Vine, StaticText",
-      "box": null
     },
     {
       "backendDOMNodeId": 42,
@@ -21683,546 +21043,350 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Secure Checkout, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 68,
-      "text": "Order Summary, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 73,
-      "text": "Midnight Wood, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 75,
-      "text": "8oz Soy Candle • Amber Glass, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 77,
-      "text": "$32.00, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 79,
-      "text": "Remove, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 84,
-      "text": "Lavender Haven, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 86,
-      "text": "8oz Soy Candle • Clear Glass, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 88,
-      "text": "$28.00, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 90,
-      "text": "Remove, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Subtotal, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$60.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shipping, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Free, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Tax, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$4.50, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Total, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$64.50, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 118,
-      "text": "Checkout with Secure Payment, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 122,
-      "text": "SSL Encrypted • 30-Day Money Back Guarantee, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shipping Information, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 130,
-      "text": "First Name, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 134,
-      "text": "Last Name, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 138,
-      "text": "Email Address, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 142,
-      "text": "We'll send your order confirmation here., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 145,
-      "text": "Phone, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 149,
-      "text": "Street Address, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 154,
-      "text": "Apartment, suite, etc., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 158,
-      "text": "ZIP Code, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 163,
-      "text": "City, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 167,
-      "text": "State, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 329,
-      "text": "MenuListPopup",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 186,
-      "text": "Payment Method, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 189,
-      "text": "Name on Card, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 193,
-      "text": "Card Number, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 199,
-      "text": "Expiry, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 203,
-      "text": "CVV, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 216,
-      "text": "Close modal, button",
+      "backendDOMNodeId": 52,
+      "text": "button",
       "box": {
-        "backendDOMNodeId": 216,
-        "x": 821.5625,
-        "y": 300.609375,
-        "width": 23.4375,
-        "height": 46.390625
+        "backendDOMNodeId": 52,
+        "x": 1124,
+        "y": 16,
+        "width": 40,
+        "height": 47.59375
       }
     },
     {
-      "backendDOMNodeId": 219,
-      "text": "Join Our Newsletter, heading level 2",
+      "backendDOMNodeId": 56,
+      "text": "button",
       "box": {
-        "backendDOMNodeId": 219,
-        "x": 447,
-        "y": 312.609375,
-        "width": 386,
-        "height": 38.390625
+        "backendDOMNodeId": 56,
+        "x": 1180,
+        "y": 16,
+        "width": 40,
+        "height": 47.59375
       }
     },
     {
-      "backendDOMNodeId": 221,
-      "text": "paragraph",
+      "backendDOMNodeId": 62,
+      "text": "Secure Checkout, heading level 1",
       "box": {
-        "backendDOMNodeId": 221,
-        "x": 447,
-        "y": 375,
-        "width": 386,
+        "backendDOMNodeId": 62,
+        "x": 60,
+        "y": 139.59375,
+        "width": 1160,
         "height": 51.1875
       }
     },
     {
-      "backendDOMNodeId": 4,
+      "backendDOMNodeId": 67,
+      "text": "Order Summary, heading level 2",
+      "box": {
+        "backendDOMNodeId": 67,
+        "x": 92,
+        "y": 254.78125,
+        "width": 486,
+        "height": 38.390625
+      }
+    },
+    {
+      "backendDOMNodeId": 70,
+      "text": "unlabelled graphic, candle-midnight.svg",
+      "box": {
+        "backendDOMNodeId": 70,
+        "x": 92,
+        "y": 337.171875,
+        "width": 80,
+        "height": 80
+      }
+    },
+    {
+      "backendDOMNodeId": 73,
+      "text": "Midnight Wood",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 75,
+      "text": "8oz Soy Candle • Amber Glass",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 77,
+      "text": "$32.00",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 78,
+      "text": "Remove, button",
+      "box": {
+        "backendDOMNodeId": 78,
+        "x": 521.234375,
+        "y": 337.171875,
+        "width": 56.765625,
+        "height": 88.9375
+      }
+    },
+    {
+      "backendDOMNodeId": 81,
+      "text": "unlabelled graphic, candle-lavender.svg",
+      "box": {
+        "backendDOMNodeId": 81,
+        "x": 92,
+        "y": 467.109375,
+        "width": 80,
+        "height": 80
+      }
+    },
+    {
+      "backendDOMNodeId": 84,
+      "text": "Lavender Haven",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 86,
+      "text": "8oz Soy Candle • Clear Glass",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 88,
+      "text": "$28.00",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 89,
+      "text": "Remove, button",
+      "box": {
+        "backendDOMNodeId": 89,
+        "x": 521.234375,
+        "y": 467.109375,
+        "width": 56.765625,
+        "height": 88.9375
+      }
+    },
+    {
+      "backendDOMNodeId": 94,
+      "text": "Subtotal",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 96,
+      "text": "$60.00",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 99,
+      "text": "Shipping",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 101,
+      "text": "Free",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 104,
+      "text": "Tax",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 106,
+      "text": "$4.50",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 109,
+      "text": "Total",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 111,
+      "text": "$64.50",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 115,
+      "text": "Checkout with Secure Payment, button",
+      "box": {
+        "backendDOMNodeId": 115,
+        "x": 92,
+        "y": 854.75,
+        "width": 486,
+        "height": 60.140625
+      }
+    },
+    {
+      "backendDOMNodeId": 122,
+      "text": "SSL Encrypted • 30-Day Money Back Guarantee",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 125,
+      "text": "Shipping Information, heading level 2",
+      "box": {
+        "backendDOMNodeId": 125,
+        "x": 702,
+        "y": 254.78125,
+        "width": 486,
+        "height": 38.390625
+      }
+    },
+    {
+      "backendDOMNodeId": 17,
       "text": "form",
       "box": {
-        "backendDOMNodeId": 4,
-        "x": 447,
-        "y": 446.1875,
-        "width": 386,
-        "height": 141.1875
+        "backendDOMNodeId": 17,
+        "x": 702,
+        "y": 317.171875,
+        "width": 486,
+        "height": 1089.875
       }
     },
     {
-      "backendDOMNodeId": 235,
-      "text": "Hollow & Vine, StaticText",
+      "backendDOMNodeId": 130,
+      "text": "First Name",
       "box": null
     },
     {
-      "backendDOMNodeId": 237,
-      "text": "Hand-poured with love in the Pacific Northwest., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 238,
-      "text": "LineBreak",
+      "backendDOMNodeId": 5,
+      "text": "First Name, edit text, required",
       "box": {
-        "backendDOMNodeId": 238,
-        "x": 130.71875,
-        "y": 1686.28125,
-        "width": 0,
-        "height": 16
+        "backendDOMNodeId": 5,
+        "x": 702,
+        "y": 350.765625,
+        "width": 235,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 239,
-      "text": "Crafting moments of calm, one candle at a time., StaticText",
+      "backendDOMNodeId": 134,
+      "text": "Last Name",
       "box": null
     },
     {
-      "backendDOMNodeId": 255,
-      "text": "Shop, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 257,
-      "text": "list item",
+      "backendDOMNodeId": 6,
+      "text": "Last Name, edit text, required",
       "box": {
-        "backendDOMNodeId": 257,
-        "x": 358,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 6,
+        "x": 953,
+        "y": 350.765625,
+        "width": 235,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 260,
-      "text": "list item",
+      "backendDOMNodeId": 138,
+      "text": "Email Address",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 18,
+      "text": "john@example.com, edit text, required",
+      "note": "name disappears when typing",
       "box": {
-        "backendDOMNodeId": 260,
-        "x": 358,
-        "y": 1693.828125,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 18,
+        "x": 702,
+        "y": 455.953125,
+        "width": 486,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 263,
-      "text": "list item",
+      "backendDOMNodeId": 142,
+      "text": "We'll send your order confirmation here.",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 145,
+      "text": "Phone",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 7,
+      "text": "Phone, edit text",
       "box": {
-        "backendDOMNodeId": 263,
-        "x": 358,
-        "y": 1727.421875,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 7,
+        "x": 702,
+        "y": 586.890625,
+        "width": 486,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 266,
-      "text": "list item",
+      "backendDOMNodeId": 149,
+      "text": "Street Address",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 8,
+      "text": "Street Address, edit text, required",
       "box": {
-        "backendDOMNodeId": 266,
-        "x": 358,
-        "y": 1761.015625,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 8,
+        "x": 702,
+        "y": 692.078125,
+        "width": 486,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 271,
-      "text": "About, StaticText",
+      "backendDOMNodeId": 154,
+      "text": "Apartment, suite, etc.",
       "box": null
     },
     {
-      "backendDOMNodeId": 273,
-      "text": "list item",
+      "backendDOMNodeId": 9,
+      "text": "Apartment, suite, etc., edit text",
       "box": {
-        "backendDOMNodeId": 273,
-        "x": 656,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 9,
+        "x": 702,
+        "y": 797.265625,
+        "width": 235,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 276,
-      "text": "list item",
+      "backendDOMNodeId": 158,
+      "text": "ZIP Code",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 10,
+      "text": "ZIP Code, edit text, required",
       "box": {
-        "backendDOMNodeId": 276,
-        "x": 656,
-        "y": 1693.828125,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 10,
+        "x": 953,
+        "y": 797.265625,
+        "width": 235,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 279,
-      "text": "list item",
+      "backendDOMNodeId": 163,
+      "text": "City",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 11,
+      "text": "City, edit text, required",
       "box": {
-        "backendDOMNodeId": 279,
-        "x": 656,
-        "y": 1727.421875,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 11,
+        "x": 702,
+        "y": 902.453125,
+        "width": 235,
+        "height": 51.59375
       }
     },
     {
-      "backendDOMNodeId": 282,
-      "text": "list item",
+      "backendDOMNodeId": 167,
+      "text": "State",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 12,
+      "text": "State, combo box, collapsed",
       "box": {
-        "backendDOMNodeId": 282,
-        "x": 656,
-        "y": 1761.015625,
-        "width": 266,
-        "height": 25.59375
+        "backendDOMNodeId": 12,
+        "x": 953,
+        "y": 902.453125,
+        "width": 235,
+        "height": 47
       }
-    },
-    {
-      "backendDOMNodeId": 287,
-      "text": "Support, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 289,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 289,
-        "x": 954,
-        "y": 1660.234375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 292,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 292,
-        "x": 954,
-        "y": 1693.828125,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 295,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 295,
-        "x": 954,
-        "y": 1727.421875,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 298,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 298,
-        "x": 954,
-        "y": 1761.015625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 303,
-      "text": "© 2026 Hollow & Vine. All rights reserved., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 305,
-      "text": "Secure checkout powered by our payment partner. We never store your full card number., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Hollow & Vine, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 43,
-      "text": "Home, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 45,
-      "text": "Shop, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 47,
-      "text": "About, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 49,
-      "text": "Contact, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Order Summary, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Midnight Wood, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "8oz Soy Candle • Amber Glass, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$32.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Remove, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Lavender Haven, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "8oz Soy Candle • Clear Glass, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$28.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Remove, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Checkout with Secure Payment, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "SSL Encrypted • 30-Day Money Back Guarantee, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "First Name, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Last Name, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Email Address, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "We'll send your order confirmation here., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Phone, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Street Address, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Apartment, suite, etc., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "ZIP Code, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "City, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "State, InlineTextBox",
-      "box": null
     },
     {
       "backendDOMNodeId": 169,
@@ -22280,44 +21444,145 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Payment Method, InlineTextBox",
+      "backendDOMNodeId": 185,
+      "text": "Payment Method, heading level 2",
+      "box": {
+        "backendDOMNodeId": 185,
+        "x": 702,
+        "y": 1006.046875,
+        "width": 486,
+        "height": 38.390625
+      }
+    },
+    {
+      "backendDOMNodeId": 189,
+      "text": "Name on Card",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Name on Card, InlineTextBox",
+      "backendDOMNodeId": 13,
+      "text": "Name on Card, edit text, required",
+      "box": {
+        "backendDOMNodeId": 13,
+        "x": 702,
+        "y": 1102.03125,
+        "width": 486,
+        "height": 51.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 193,
+      "text": "Card Number",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Card Number, InlineTextBox",
+      "backendDOMNodeId": 19,
+      "text": "1234 5678 9012 3456, edit text, required",
+      "note": "name disappears when typing",
+      "box": {
+        "backendDOMNodeId": 19,
+        "x": 702,
+        "y": 1207.21875,
+        "width": 486,
+        "height": 51.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 199,
+      "text": "Expiry",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Expiry, InlineTextBox",
+      "backendDOMNodeId": 14,
+      "text": "Expiry, edit text, required",
+      "box": {
+        "backendDOMNodeId": 14,
+        "x": 702,
+        "y": 1312.40625,
+        "width": 235,
+        "height": 51.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 203,
+      "text": "CVV",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "CVV, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 15,
+      "text": "CVV, edit text, required",
+      "box": {
+        "backendDOMNodeId": 15,
+        "x": 953,
+        "y": 1312.40625,
+        "width": 235,
+        "height": 51.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 16,
+      "text": "Save this payment method for future orders, checkbox, unchecked",
+      "box": {
+        "backendDOMNodeId": 16,
+        "x": 702,
+        "y": 1389.015625,
+        "width": 13,
+        "height": 13
+      }
+    },
+    {
+      "backendDOMNodeId": 2,
+      "text": "Join Our Newsletter, dialog",
+      "box": {
+        "backendDOMNodeId": 2,
+        "x": 415,
+        "y": 280.609375,
+        "width": 450,
+        "height": 338.765625
+      }
+    },
+    {
+      "backendDOMNodeId": 216,
+      "text": "Close modal, button",
+      "box": {
+        "backendDOMNodeId": 216,
+        "x": 821.5625,
+        "y": 300.609375,
+        "width": 23.4375,
+        "height": 46.390625
+      }
     },
     {
       "backendDOMNodeId": 217,
-      "text": "×, StaticText",
+      "text": "×",
       "box": null
     },
     {
-      "backendDOMNodeId": 220,
-      "text": "Join Our Newsletter, StaticText",
-      "box": null
+      "backendDOMNodeId": 219,
+      "text": "Join Our Newsletter, heading level 2",
+      "box": {
+        "backendDOMNodeId": 219,
+        "x": 447,
+        "y": 312.609375,
+        "width": 386,
+        "height": 38.390625
+      }
     },
     {
       "backendDOMNodeId": 222,
-      "text": "Get exclusive access to new releases, seasonal scents, and 15% off your first order., StaticText",
+      "text": "Get exclusive access to new releases, seasonal scents, and 15% off your first order.",
       "box": null
+    },
+    {
+      "backendDOMNodeId": 4,
+      "text": "form",
+      "box": {
+        "backendDOMNodeId": 4,
+        "x": 447,
+        "y": 446.1875,
+        "width": 386,
+        "height": 141.1875
+      }
     },
     {
       "backendDOMNodeId": 3,
@@ -22354,39 +21619,102 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Hollow & Vine, InlineTextBox",
+      "backendDOMNodeId": 230,
+      "text": "content info",
+      "box": {
+        "backendDOMNodeId": 230,
+        "x": 0,
+        "y": 1570.640625,
+        "width": 1280,
+        "height": 359.34375
+      }
+    },
+    {
+      "backendDOMNodeId": 234,
+      "text": "Hollow & Vine, heading level 4",
+      "box": {
+        "backendDOMNodeId": 234,
+        "x": 60,
+        "y": 1618.640625,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 237,
+      "text": "Hand-poured with love in the Pacific Northwest.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Hand-poured with love in the Pacific, InlineTextBox",
+      "backendDOMNodeId": 239,
+      "text": "Crafting moments of calm, one candle at a time.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Northwest., InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 242,
+      "text": "link",
+      "box": {
+        "backendDOMNodeId": 242,
+        "x": 60,
+        "y": 1752.421875,
+        "width": 32,
+        "height": 32
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 247,
+      "text": "Facebook, link",
+      "box": {
+        "backendDOMNodeId": 247,
+        "x": 108,
+        "y": 1752.421875,
+        "width": 32,
+        "height": 32
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Crafting moments of calm, one candle at, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 250,
+      "text": "Pinterest, link",
+      "box": {
+        "backendDOMNodeId": 250,
+        "x": 156,
+        "y": 1752.421875,
+        "width": 32,
+        "height": 32
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "a time., InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 254,
+      "text": "Shop, heading level 4",
+      "box": {
+        "backendDOMNodeId": 254,
+        "x": 358,
+        "y": 1618.640625,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Shop, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 256,
+      "text": "list",
+      "box": {
+        "backendDOMNodeId": 256,
+        "x": 358,
+        "y": 1660.234375,
+        "width": 266,
+        "height": 126.375
+      }
+    },
+    {
+      "backendDOMNodeId": 257,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 257,
+        "x": 358,
+        "y": 1660.234375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
       "backendDOMNodeId": 258,
@@ -22397,6 +21725,17 @@
         "y": 1665.234375,
         "width": 78.109375,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 260,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 260,
+        "x": 358,
+        "y": 1693.828125,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -22411,6 +21750,17 @@
       }
     },
     {
+      "backendDOMNodeId": 263,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 263,
+        "x": 358,
+        "y": 1727.421875,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
       "backendDOMNodeId": 264,
       "text": "New Arrivals, link",
       "box": {
@@ -22419,6 +21769,17 @@
         "y": 1732.421875,
         "width": 82.53125,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 266,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 266,
+        "x": 358,
+        "y": 1761.015625,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -22433,9 +21794,37 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "About, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 270,
+      "text": "About, heading level 4",
+      "box": {
+        "backendDOMNodeId": 270,
+        "x": 656,
+        "y": 1618.640625,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 272,
+      "text": "list",
+      "box": {
+        "backendDOMNodeId": 272,
+        "x": 656,
+        "y": 1660.234375,
+        "width": 266,
+        "height": 126.375
+      }
+    },
+    {
+      "backendDOMNodeId": 273,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 273,
+        "x": 656,
+        "y": 1660.234375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
       "backendDOMNodeId": 274,
@@ -22446,6 +21835,17 @@
         "y": 1665.234375,
         "width": 62.171875,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 276,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 276,
+        "x": 656,
+        "y": 1693.828125,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -22460,6 +21860,17 @@
       }
     },
     {
+      "backendDOMNodeId": 279,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 279,
+        "x": 656,
+        "y": 1727.421875,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
       "backendDOMNodeId": 280,
       "text": "FAQ, link",
       "box": {
@@ -22468,6 +21879,17 @@
         "y": 1732.421875,
         "width": 29.015625,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 282,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 282,
+        "x": 656,
+        "y": 1761.015625,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -22482,9 +21904,37 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Support, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 286,
+      "text": "Support, heading level 4",
+      "box": {
+        "backendDOMNodeId": 286,
+        "x": 954,
+        "y": 1618.640625,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 288,
+      "text": "list",
+      "box": {
+        "backendDOMNodeId": 288,
+        "x": 954,
+        "y": 1660.234375,
+        "width": 266,
+        "height": 126.375
+      }
+    },
+    {
+      "backendDOMNodeId": 289,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 289,
+        "x": 954,
+        "y": 1660.234375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
       "backendDOMNodeId": 290,
@@ -22495,6 +21945,17 @@
         "y": 1665.234375,
         "width": 125.328125,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 292,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 292,
+        "x": 954,
+        "y": 1693.828125,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -22509,6 +21970,17 @@
       }
     },
     {
+      "backendDOMNodeId": 295,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 295,
+        "x": 954,
+        "y": 1727.421875,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
       "backendDOMNodeId": 296,
       "text": "Privacy Policy, link",
       "box": {
@@ -22517,6 +21989,17 @@
         "y": 1732.421875,
         "width": 88.921875,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 298,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 298,
+        "x": 954,
+        "y": 1761.015625,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -22531,193 +22014,13 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "© 2026 Hollow & Vine. All rights reserved., InlineTextBox",
+      "backendDOMNodeId": 303,
+      "text": "© 2026 Hollow & Vine. All rights reserved.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Secure checkout powered by our payment partner. We never store your full card number., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Home, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shop, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "About, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Contact, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "×, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Join Our Newsletter, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Get exclusive access to new releases, seasonal scents,, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "and 15% off your first order., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 226,
-      "text": "No thanks, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 228,
-      "text": "Subscribe, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 259,
-      "text": "All Products, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 262,
-      "text": "Best Sellers, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 265,
-      "text": "New Arrivals, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 268,
-      "text": "Gift Sets, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 275,
-      "text": "Our Story, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 278,
-      "text": "Sustainability, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 281,
-      "text": "FAQ, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 284,
-      "text": "Contact, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 291,
-      "text": "Shipping & Returns, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 294,
-      "text": "Care Guide, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 297,
-      "text": "Privacy Policy, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 300,
-      "text": "Terms of Service, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "No thanks, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Subscribe, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "All Products, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Best Sellers, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "New Arrivals, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Gift Sets, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Our Story, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Sustainability, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "FAQ, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Contact, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shipping & Returns, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Care Guide, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Privacy Policy, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Terms of Service, InlineTextBox",
+      "backendDOMNodeId": 305,
+      "text": "Secure checkout powered by our payment partner. We never store your full card number.",
       "box": null
     }
   ]

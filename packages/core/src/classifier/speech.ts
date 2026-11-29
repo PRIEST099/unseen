@@ -53,9 +53,18 @@ export const ROLE_LABEL_MAP: Readonly<Record<string, RoleLabel>> = {
   alert: 'alert',
   status: 'status',
   log: 'log',
+  group: 'group',
+  figure: 'figure',
+  tablist: 'tab list',
+  tabpanel: 'tab panel',
+  paragraph: 'paragraph',
 }
 
 export const SKIPPED_ROLES: ReadonlySet<string> = new Set(['generic', 'none', 'presentation'])
+/** Chromium-internal roles a screen reader never speaks. */
+export const INTERNAL_SKIPPED_ROLES: ReadonlySet<string> = new Set(['InlineTextBox', 'LabelText', 'LineBreak', 'ListMarker', 'MenuListPopup'])
+/** Container roles that say nothing unless they have a name. */
+const SKIPPED_WHEN_UNNAMED: ReadonlySet<string> = new Set(['paragraph', 'group', 'sectionheader', 'figure', 'Section', 'Div'])
 const BLANK_ROLES: ReadonlySet<string> = new Set(['textbox', 'searchbox', 'spinbutton', 'slider', 'combobox'])
 export const PLACEHOLDER_NOTE = 'name disappears when typing'
 
@@ -68,9 +77,11 @@ function headingLevel(node: AXNode, raw: RawAudit): string | undefined {
   return tag !== undefined && /^h[1-6]$/.test(tag) ? tag.slice(1) : undefined
 }
 
+/** The spoken role word, or '' for a role outside the map (those speak their name only). */
 export function roleLabel(node: AXNode, raw: RawAudit): RoleLabel {
   const role = axRole(node)
-  const label = has(ROLE_LABEL_MAP, role) ? (ROLE_LABEL_MAP[role] ?? role) : role
+  if (!has(ROLE_LABEL_MAP, role)) return ''
+  const label = ROLE_LABEL_MAP[role] ?? ''
   if (role !== 'heading') return label
   const level = headingLevel(node, raw)
   return level === undefined ? label : `${label} level ${level}`
@@ -115,8 +126,11 @@ export function speechComponents(node: AXNode, raw: RawAudit): SpeechComponents 
  */
 export function announce(node: AXNode, raw: RawAudit): string {
   const role = axRole(node)
-  if (SKIPPED_ROLES.has(role)) return ''
+  if (SKIPPED_ROLES.has(role) || INTERNAL_SKIPPED_ROLES.has(role)) return ''
   const { name, state } = speechComponents(node, raw)
+  if (name === '' && SKIPPED_WHEN_UNNAMED.has(role)) return ''
+  if (role === 'StaticText') return name
+  if (role === 'RootWebArea') return name === '' ? 'document' : `${name}, document`
   const label = roleLabel(node, raw)
   if (name === '' && (role === 'img' || role === 'image')) {
     const file = fileNameFromSrc(raw.imgSrcAttributes[String(node.backendDOMNodeId)])
@@ -132,20 +146,64 @@ export function announceNote(node: AXNode): string | undefined {
   return isPlaceholderSource(winningNameSource(node)) ? PLACEHOLDER_NOTE : undefined
 }
 
+/** Node ids in the order a screen reader reads them: depth-first from the root, then any node the walk missed. */
+function readingOrder(raw: RawAudit, byId: ReadonlyMap<string, AXNode>): AXNode[] {
+  const root = raw.axNodes.find((n) => n.parentId === undefined) ?? raw.axNodes[0]
+  const seen = new Set<string>()
+  const out: AXNode[] = []
+  const stack: AXNode[] = root === undefined ? [] : [root]
+  while (stack.length > 0) {
+    const node = stack.pop()
+    if (node === undefined || seen.has(node.nodeId)) continue
+    seen.add(node.nodeId)
+    out.push(node)
+    for (let i = node.childIds.length - 1; i >= 0; i--) {
+      const child = byId.get(node.childIds[i] ?? '')
+      if (child !== undefined && !seen.has(child.nodeId)) stack.push(child)
+    }
+  }
+  for (const node of raw.axNodes) if (!seen.has(node.nodeId)) out.push(node)
+  return out
+}
+
+/** The name of the nearest ancestor that speaks (not the document), or '' when there is none. */
+function spokenAncestorName(node: AXNode, raw: RawAudit, byId: ReadonlyMap<string, AXNode>): string {
+  const visited = new Set<string>()
+  let current = node.parentId === undefined ? undefined : byId.get(node.parentId)
+  while (current !== undefined && !visited.has(current.nodeId)) {
+    visited.add(current.nodeId)
+    if (axRole(current) === 'RootWebArea') return ''
+    if (current.ignored !== true && announce(current, raw) !== '') return axName(current)
+    current = current.parentId === undefined ? undefined : byId.get(current.parentId)
+  }
+  return ''
+}
+
+/** True when a StaticText repeats words its nearest speaking ancestor already says. */
+function repeatsAncestor(node: AXNode, raw: RawAudit, byId: ReadonlyMap<string, AXNode>): boolean {
+  if (axRole(node) !== 'StaticText') return false
+  const text = axName(node)
+  return text !== '' && spokenAncestorName(node, raw, byId).includes(text)
+}
+
 /**
- * The Whisper Walk speech track: one line per non-ignored AX node, in the order of `raw.axNodes` (CDP tree order).
- * Nodes that announce nothing (generic, none, presentation) are left out. Pure: reuses `announce` and `announceNote`.
+ * The Whisper Walk speech track: one line per speaking, non-ignored AX node, in reading order (depth-first from the root
+ * through `childIds`; ignored nodes are passed through silently; unreached nodes follow in array order).
+ * A StaticText line is left out when its nearest speaking ancestor's name already contains the text.
+ * Pure: reuses `announce` and `announceNote`.
  */
 export function buildSpeechTrack(raw: RawAudit): SpeechLine[] {
   const boxes = new Map<number, BoundingBox>()
   for (const box of raw.boundingBoxes) {
     if (!boxes.has(box.backendDOMNodeId)) boxes.set(box.backendDOMNodeId, box)
   }
+  const byId = new Map<string, AXNode>()
+  for (const node of raw.axNodes) if (!byId.has(node.nodeId)) byId.set(node.nodeId, node)
   const lines: SpeechLine[] = []
-  for (const node of raw.axNodes) {
+  for (const node of readingOrder(raw, byId)) {
     if (node.ignored === true) continue
     const text = announce(node, raw)
-    if (text === '') continue
+    if (text === '' || repeatsAncestor(node, raw, byId)) continue
     const note = announceNote(node)
     lines.push({
       backendDOMNodeId: node.backendDOMNodeId,

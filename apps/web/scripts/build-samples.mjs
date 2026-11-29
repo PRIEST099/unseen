@@ -2,17 +2,21 @@
 // server) and the external samples (audited like any user's URL, with the SSRF guard on).
 // Run after `npm run build -w @the-unseen/core`: npm run build-samples -w @the-unseen/web
 // On Windows set UNSEEN_CHROMIUM_CHANNEL=chromium.
+//   --refresh-text  re-runs classify() and buildSpeechTrack() on each stored sample's raw evidence and rewrites
+//                `result` and `speechTrack` only. It opens no browser and never touches `raw`, the PNG, the thumbnail or
+//                index.json. A file is left alone when score, countsByType or detectedCountsByType would change.
 //   --only <id>  records just that sample and merges its entry into samples/index.json; every other
 //                entry and file stays as it was. An unknown id is an error that lists the known ids.
 // A shop sample records the relative `/cursed-shop/<page>` path this app serves, or PUBLIC_BASE_URL +
 // that path when it is set. An external sample records the real URL it audited.
 // UNSEEN_SAMPLES_OUT writes to another directory instead (for comparing a rebuild).
 import { createServer } from 'node:http'
-import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
+import { isDeepStrictEqual } from 'node:util'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { auditAndClassify, buildSpeechTrack, getPool } from '@the-unseen/core'
+import { auditAndClassify, buildSpeechTrack, classify, getPool } from '@the-unseen/core'
 import { sampleDisplayUrl } from './sample-url.mjs'
 import { externalSampleName, mergeIntoIndexFile, parseOnlyArg } from './sample-manifest.mjs'
 
@@ -147,6 +151,32 @@ async function auditAll(shopSamples, externalSamples) {
   return audited
 }
 
+// Re-derives the text parts of a stored sample (explanations, fixes, speech) from its recorded raw evidence.
+async function refreshText() {
+  const files = (await readdir(samplesDir)).filter((f) => f.endsWith('.json') && f !== 'index.json').sort()
+  let refused = 0
+  for (const file of files) {
+    const filePath = path.join(samplesDir, file)
+    const sample = JSON.parse(await readFile(filePath, 'utf8'))
+    const fresh = { ...classify(sample.result.raw), raw: sample.result.raw }
+    const changed = ['score', 'countsByType', 'detectedCountsByType'].filter((key) => !isDeepStrictEqual(fresh[key], sample.result[key]))
+    if (changed.length > 0) {
+      refused += 1
+      console.log(`${file}: REFUSED, ${changed.join(', ')} would change`)
+      continue
+    }
+    const speechTrack = buildSpeechTrack(sample.result.raw)
+    console.log(`${file}: speech track ${sample.speechTrack.length} -> ${speechTrack.length} lines`)
+    await writeFile(filePath, JSON.stringify({ ...sample, result: fresh, speechTrack }, null, 2))
+  }
+  if (refused > 0) process.exitCode = 1
+}
+
+if (process.argv.includes('--refresh-text')) {
+  await refreshText()
+  process.exit(process.exitCode ?? 0)
+}
+
 const knownIds = [...SAMPLES, ...EXTERNAL_SAMPLES].map((sample) => sample.id)
 const only = parseOnlyArg(process.argv.slice(2), knownIds)
 const shopSamples = SAMPLES.filter((sample) => only === undefined || sample.id === only)
@@ -169,3 +199,4 @@ try {
 } finally {
   await getPool().close()
 }
+

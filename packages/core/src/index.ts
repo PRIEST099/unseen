@@ -1,6 +1,7 @@
 // Audit engine entry point: the public contract, exported by name (no wildcard re-exports).
 // Internals (the pool class, the loader, collectors, the walker) are imported from their own modules.
 export { auditAndClassify, auditHtmlAndClassify, auditUrl, auditHtml, OriginScopedPolicy } from './audit.js'
+export { classify } from './classifier/classify.js'
 export { announce, buildSpeechTrack } from './classifier/speech.js'
 export { generateExplanation, generateFix, generatePersona } from './classifier/explanation.js'
 export { HAUNTING_TYPES } from './classifier/types.js'

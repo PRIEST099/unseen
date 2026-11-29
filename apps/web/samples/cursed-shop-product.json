@@ -36,8 +36,8 @@
         "explanation": "Interactive element has no accessible name. Screen readers announce only \"button\", leaving users unable to identify its purpose.",
         "persona": "As a screen-reader user, I cannot tell what this control does.",
         "fix": {
-          "instruction": "Give the control an accessible name: visible text, or an aria-label when it only shows an icon.",
-          "codeSnippet": "<button type=\"button\" aria-label=\"Describe the action\">…</button>"
+          "instruction": "Name it after what it does (for example Search or Open cart), not what the icon looks like.",
+          "codeSnippet": "<button class=\"icon-btn\" aria-label=\"(what it does, e.g. Search)\">…</button>"
         },
         "isPrimary": true,
         "secondary": [
@@ -114,8 +114,8 @@
         "explanation": "Interactive element has no accessible name. Screen readers announce only \"button\", leaving users unable to identify its purpose.",
         "persona": "As a screen-reader user, I cannot tell what this control does.",
         "fix": {
-          "instruction": "Give the control an accessible name: visible text, or an aria-label when it only shows an icon.",
-          "codeSnippet": "<button type=\"button\" aria-label=\"Describe the action\">…</button>"
+          "instruction": "Name it after what it does (for example Search or Open cart), not what the icon looks like.",
+          "codeSnippet": "<button class=\"icon-btn\" aria-label=\"(what it does, e.g. Search)\">…</button>"
         },
         "isPrimary": true,
         "secondary": [
@@ -198,8 +198,8 @@
         "explanation": "Interactive element has no accessible name. Screen readers announce only \"link\", leaving users unable to identify its purpose.",
         "persona": "As a screen-reader user, I cannot tell what this control does.",
         "fix": {
-          "instruction": "Give the link an accessible name: visible text, or an aria-label when it only shows an icon.",
-          "codeSnippet": "<a href=\"/page\" aria-label=\"Descriptive link name\">…</a>"
+          "instruction": "Name it after what it does (for example Search or Open cart), not what the icon looks like.",
+          "codeSnippet": "<a class=\"social-link\" href=\"#\" aria-label=\"(what it does, e.g. Search)\">…</a>"
         },
         "isPrimary": true,
         "secondary": [
@@ -19561,7 +19561,7 @@
   "speechTrack": [
     {
       "backendDOMNodeId": 3,
-      "text": "Hollow & Vine — Midnight Wood, RootWebArea",
+      "text": "Hollow & Vine — Midnight Wood, document",
       "box": null
     },
     {
@@ -19573,28 +19573,6 @@
         "y": 0,
         "width": 1280,
         "height": 79.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 46,
-      "text": "main",
-      "box": {
-        "backendDOMNodeId": 46,
-        "x": 0,
-        "y": 79.59375,
-        "width": 1280,
-        "height": 1185.578125
-      }
-    },
-    {
-      "backendDOMNodeId": 215,
-      "text": "content info",
-      "box": {
-        "backendDOMNodeId": 215,
-        "x": 0,
-        "y": 2176.84375,
-        "width": 1280,
-        "height": 332.15625
       }
     },
     {
@@ -19620,6 +19598,50 @@
       }
     },
     {
+      "backendDOMNodeId": 28,
+      "text": "Home, link",
+      "box": {
+        "backendDOMNodeId": 28,
+        "x": 563.65625,
+        "y": 27.640625,
+        "width": 41.328125,
+        "height": 24.3125
+      }
+    },
+    {
+      "backendDOMNodeId": 30,
+      "text": "Shop, link",
+      "box": {
+        "backendDOMNodeId": 30,
+        "x": 636.984375,
+        "y": 27.640625,
+        "width": 34.265625,
+        "height": 24.3125
+      }
+    },
+    {
+      "backendDOMNodeId": 32,
+      "text": "About, link",
+      "box": {
+        "backendDOMNodeId": 32,
+        "x": 703.25,
+        "y": 27.640625,
+        "width": 40.90625,
+        "height": 24.3125
+      }
+    },
+    {
+      "backendDOMNodeId": 34,
+      "text": "Contact, link",
+      "box": {
+        "backendDOMNodeId": 34,
+        "x": 776.15625,
+        "y": 27.640625,
+        "width": 52,
+        "height": 24.3125
+      }
+    },
+    {
       "backendDOMNodeId": 38,
       "text": "button",
       "box": {
@@ -19640,6 +19662,54 @@
         "width": 40,
         "height": 47.59375
       }
+    },
+    {
+      "backendDOMNodeId": 46,
+      "text": "main",
+      "box": {
+        "backendDOMNodeId": 46,
+        "x": 0,
+        "y": 79.59375,
+        "width": 1280,
+        "height": 1185.578125
+      }
+    },
+    {
+      "backendDOMNodeId": 49,
+      "text": "Home, link",
+      "box": {
+        "backendDOMNodeId": 49,
+        "x": 60,
+        "y": 142.59375,
+        "width": 36.96875,
+        "height": 15
+      }
+    },
+    {
+      "backendDOMNodeId": 51,
+      "text": "›",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 52,
+      "text": "Shop, link",
+      "box": {
+        "backendDOMNodeId": 52,
+        "x": 109.1875,
+        "y": 142.59375,
+        "width": 30.65625,
+        "height": 15
+      }
+    },
+    {
+      "backendDOMNodeId": 54,
+      "text": "›",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 56,
+      "text": "Midnight Wood",
+      "box": null
     },
     {
       "backendDOMNodeId": 59,
@@ -19709,105 +19779,102 @@
     },
     {
       "backendDOMNodeId": 72,
-      "text": "★★★★★, StaticText",
+      "text": "★★★★★",
       "box": null
     },
     {
       "backendDOMNodeId": 74,
-      "text": "(84 reviews), StaticText",
+      "text": "(84 reviews)",
       "box": null
     },
     {
-      "backendDOMNodeId": 75,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 75,
-        "x": 670,
-        "y": 369.328125,
-        "width": 550,
-        "height": 51.1875
-      }
+      "backendDOMNodeId": 76,
+      "text": "$32.00",
+      "box": null
     },
     {
-      "backendDOMNodeId": 78,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 78,
-        "x": 670,
-        "y": 444.515625,
-        "width": 550,
-        "height": 108.75
-      }
+      "backendDOMNodeId": 79,
+      "text": "Experience the warmth and depth of Midnight Wood, our signature scent that captures the essence of a quiet evening by the fire. This hand-poured soy candle features a rich blend of black coffee, aged oak, and tobacco leaf, creating an aroma that speaks of cozy evenings and quiet contemplation.",
+      "box": null
     },
     {
-      "backendDOMNodeId": 80,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 80,
-        "x": 670,
-        "y": 569.265625,
-        "width": 550,
-        "height": 54.375
-      }
+      "backendDOMNodeId": 81,
+      "text": "Hand-poured in small batches with 100% natural soy wax, premium fragrance oils, and cotton wicks. Each candle burns cleanly for 60+ hours.",
+      "box": null
     },
     {
       "backendDOMNodeId": 85,
-      "text": "Size, StaticText",
+      "text": "Size",
       "box": null
     },
     {
       "backendDOMNodeId": 87,
-      "text": "8 oz / 227 g, StaticText",
+      "text": "8 oz / 227 g",
       "box": null
     },
     {
       "backendDOMNodeId": 90,
-      "text": "Burn Time, StaticText",
+      "text": "Burn Time",
       "box": null
     },
     {
       "backendDOMNodeId": 92,
-      "text": "60+ hours, StaticText",
+      "text": "60+ hours",
       "box": null
     },
     {
       "backendDOMNodeId": 95,
-      "text": "Wax Type, StaticText",
+      "text": "Wax Type",
       "box": null
     },
     {
       "backendDOMNodeId": 97,
-      "text": "100% Natural Soy, StaticText",
+      "text": "100% Natural Soy",
       "box": null
     },
     {
       "backendDOMNodeId": 100,
-      "text": "Wick, StaticText",
+      "text": "Wick",
       "box": null
     },
     {
       "backendDOMNodeId": 102,
-      "text": "Cotton, StaticText",
+      "text": "Cotton",
       "box": null
     },
     {
       "backendDOMNodeId": 105,
-      "text": "Made In, StaticText",
+      "text": "Made In",
       "box": null
     },
     {
       "backendDOMNodeId": 107,
-      "text": "USA, StaticText",
+      "text": "USA",
       "box": null
     },
     {
       "backendDOMNodeId": 110,
-      "text": "Jar Style, StaticText",
+      "text": "Jar Style",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 113,
+      "text": "Amber Glass",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 115,
+      "text": "Clear Glass",
+      "box": null
+    },
+    {
+      "backendDOMNodeId": 117,
+      "text": "Ceramic",
       "box": null
     },
     {
       "backendDOMNodeId": 120,
-      "text": "Quantity:, StaticText",
+      "text": "Quantity:",
       "box": null
     },
     {
@@ -19820,951 +19887,6 @@
         "width": 56,
         "height": 47
       }
-    },
-    {
-      "backendDOMNodeId": 139,
-      "text": "Add to Cart, button",
-      "box": {
-        "backendDOMNodeId": 139,
-        "x": 670,
-        "y": 1147.578125,
-        "width": 173.671875,
-        "height": 57.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 141,
-      "text": "Add to wishlist, button",
-      "box": {
-        "backendDOMNodeId": 141,
-        "x": 859.671875,
-        "y": 1147.578125,
-        "width": 56,
-        "height": 56
-      }
-    },
-    {
-      "backendDOMNodeId": 147,
-      "text": "What Our Customers Say, heading level 2",
-      "box": {
-        "backendDOMNodeId": 147,
-        "x": 60,
-        "y": 1325.171875,
-        "width": 1160,
-        "height": 38.390625
-      }
-    },
-    {
-      "backendDOMNodeId": 153,
-      "text": "Sarah M., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 155,
-      "text": "★★★★★, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 156,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 156,
-        "x": 84,
-        "y": 1477.15625,
-        "width": 317.328125,
-        "height": 102.375
-      }
-    },
-    {
-      "backendDOMNodeId": 159,
-      "text": "Reviewed on November 20, 2026, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 163,
-      "text": "James R., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 165,
-      "text": "★★★★★, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 166,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 166,
-        "x": 481.328125,
-        "y": 1477.15625,
-        "width": 317.328125,
-        "height": 102.375
-      }
-    },
-    {
-      "backendDOMNodeId": 169,
-      "text": "Reviewed on November 20, 2026, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 173,
-      "text": "Emily T., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 175,
-      "text": "★★★★★, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 176,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 176,
-        "x": 878.65625,
-        "y": 1477.15625,
-        "width": 317.34375,
-        "height": 76.78125
-      }
-    },
-    {
-      "backendDOMNodeId": 179,
-      "text": "Reviewed on November 20, 2026, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 183,
-      "text": "Complete the Collection, heading level 2",
-      "box": {
-        "backendDOMNodeId": 183,
-        "x": 60,
-        "y": 1749.125,
-        "width": 1160,
-        "height": 38.390625
-      }
-    },
-    {
-      "backendDOMNodeId": 219,
-      "text": "Hollow & Vine, heading level 4",
-      "box": {
-        "backendDOMNodeId": 219,
-        "x": 60,
-        "y": 2224.84375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 221,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 221,
-        "x": 60,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 92.1875
-      }
-    },
-    {
-      "backendDOMNodeId": 227,
-      "text": "link",
-      "box": {
-        "backendDOMNodeId": 227,
-        "x": 60,
-        "y": 2358.625,
-        "width": 32,
-        "height": 32
-      }
-    },
-    {
-      "backendDOMNodeId": 232,
-      "text": "Facebook, link",
-      "box": {
-        "backendDOMNodeId": 232,
-        "x": 108,
-        "y": 2358.625,
-        "width": 32,
-        "height": 32
-      }
-    },
-    {
-      "backendDOMNodeId": 235,
-      "text": "Pinterest, link",
-      "box": {
-        "backendDOMNodeId": 235,
-        "x": 156,
-        "y": 2358.625,
-        "width": 32,
-        "height": 32
-      }
-    },
-    {
-      "backendDOMNodeId": 239,
-      "text": "Shop, heading level 4",
-      "box": {
-        "backendDOMNodeId": 239,
-        "x": 358,
-        "y": 2224.84375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 241,
-      "text": "list",
-      "box": {
-        "backendDOMNodeId": 241,
-        "x": 358,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 126.375
-      }
-    },
-    {
-      "backendDOMNodeId": 255,
-      "text": "About, heading level 4",
-      "box": {
-        "backendDOMNodeId": 255,
-        "x": 656,
-        "y": 2224.84375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 257,
-      "text": "list",
-      "box": {
-        "backendDOMNodeId": 257,
-        "x": 656,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 126.375
-      }
-    },
-    {
-      "backendDOMNodeId": 271,
-      "text": "Support, heading level 4",
-      "box": {
-        "backendDOMNodeId": 271,
-        "x": 954,
-        "y": 2224.84375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 273,
-      "text": "list",
-      "box": {
-        "backendDOMNodeId": 273,
-        "x": 954,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 126.375
-      }
-    },
-    {
-      "backendDOMNodeId": 287,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 287,
-        "x": 60,
-        "y": 2457.8125,
-        "width": 1160,
-        "height": 19.1875
-      }
-    },
-    {
-      "backendDOMNodeId": 26,
-      "text": "Hollow & Vine, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 28,
-      "text": "Home, link",
-      "box": {
-        "backendDOMNodeId": 28,
-        "x": 563.65625,
-        "y": 27.640625,
-        "width": 41.328125,
-        "height": 24.3125
-      }
-    },
-    {
-      "backendDOMNodeId": 30,
-      "text": "Shop, link",
-      "box": {
-        "backendDOMNodeId": 30,
-        "x": 636.984375,
-        "y": 27.640625,
-        "width": 34.265625,
-        "height": 24.3125
-      }
-    },
-    {
-      "backendDOMNodeId": 32,
-      "text": "About, link",
-      "box": {
-        "backendDOMNodeId": 32,
-        "x": 703.25,
-        "y": 27.640625,
-        "width": 40.90625,
-        "height": 24.3125
-      }
-    },
-    {
-      "backendDOMNodeId": 34,
-      "text": "Contact, link",
-      "box": {
-        "backendDOMNodeId": 34,
-        "x": 776.15625,
-        "y": 27.640625,
-        "width": 52,
-        "height": 24.3125
-      }
-    },
-    {
-      "backendDOMNodeId": 49,
-      "text": "Home, link",
-      "box": {
-        "backendDOMNodeId": 49,
-        "x": 60,
-        "y": 142.59375,
-        "width": 36.96875,
-        "height": 15
-      }
-    },
-    {
-      "backendDOMNodeId": 51,
-      "text": "›, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 52,
-      "text": "Shop, link",
-      "box": {
-        "backendDOMNodeId": 52,
-        "x": 109.1875,
-        "y": 142.59375,
-        "width": 30.65625,
-        "height": 15
-      }
-    },
-    {
-      "backendDOMNodeId": 54,
-      "text": "›, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 67,
-      "text": "Midnight Wood, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 69,
-      "text": "Product details, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "★★★★★, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "(84 reviews), InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 76,
-      "text": "$32.00, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 79,
-      "text": "Experience the warmth and depth of Midnight Wood, our signature scent that captures the essence of a quiet evening by the fire. This hand-poured soy candle features a rich blend of black coffee, aged oak, and tobacco leaf, creating an aroma that speaks of cozy evenings and quiet contemplation., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 81,
-      "text": "Hand-poured in small batches with 100% natural soy wax, premium fragrance oils, and cotton wicks. Each candle burns cleanly for 60+ hours., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Size, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "8 oz / 227 g, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Burn Time, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "60+ hours, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Wax Type, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "100% Natural Soy, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Wick, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Cotton, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Made In, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "USA, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Jar Style, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 113,
-      "text": "Amber Glass, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 115,
-      "text": "Clear Glass, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 117,
-      "text": "Ceramic, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Quantity:, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 291,
-      "text": "MenuListPopup",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 140,
-      "text": "Add to Cart, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 148,
-      "text": "What Our Customers Say, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Sarah M., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "★★★★★, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 157,
-      "text": "This is my favorite candle! The Midnight Wood scent is absolutely divine. It's warm, comforting, and not too strong. The burn time is excellent too., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Reviewed on November 20, 2026, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "James R., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "★★★★★, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 167,
-      "text": "Hollow & Vine has the best scents. Midnight Wood is perfect for my home office - it helps me focus but keeps things cozy. Highly recommend!, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Reviewed on November 20, 2026, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Emily T., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "★★★★★, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 177,
-      "text": "Beautiful packaging and an amazing scent. This candle smells exactly like the photos - rich and sophisticated. Fast shipping too!, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Reviewed on November 20, 2026, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 184,
-      "text": "Complete the Collection, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 187,
-      "text": "unlabelled graphic, candle-lavender.svg",
-      "box": {
-        "backendDOMNodeId": 187,
-        "x": 60,
-        "y": 1835.515625,
-        "width": 272,
-        "height": 180
-      }
-    },
-    {
-      "backendDOMNodeId": 189,
-      "text": "Lavender Haven, heading level 3",
-      "box": {
-        "backendDOMNodeId": 189,
-        "x": 76,
-        "y": 2039.109375,
-        "width": 240,
-        "height": 28.140625
-      }
-    },
-    {
-      "backendDOMNodeId": 191,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 191,
-        "x": 76,
-        "y": 2075.25,
-        "width": 240,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 194,
-      "text": "unlabelled graphic, candle-cedar.svg",
-      "box": {
-        "backendDOMNodeId": 194,
-        "x": 356,
-        "y": 1835.515625,
-        "width": 272,
-        "height": 180
-      }
-    },
-    {
-      "backendDOMNodeId": 196,
-      "text": "Cedar Forest, heading level 3",
-      "box": {
-        "backendDOMNodeId": 196,
-        "x": 372,
-        "y": 2039.109375,
-        "width": 240,
-        "height": 28.140625
-      }
-    },
-    {
-      "backendDOMNodeId": 198,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 198,
-        "x": 372,
-        "y": 2075.25,
-        "width": 240,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 201,
-      "text": "unlabelled graphic, candle-meadow.svg",
-      "box": {
-        "backendDOMNodeId": 201,
-        "x": 652,
-        "y": 1835.515625,
-        "width": 272,
-        "height": 180
-      }
-    },
-    {
-      "backendDOMNodeId": 203,
-      "text": "Wildflower Meadow, heading level 3",
-      "box": {
-        "backendDOMNodeId": 203,
-        "x": 668,
-        "y": 2039.109375,
-        "width": 240,
-        "height": 28.140625
-      }
-    },
-    {
-      "backendDOMNodeId": 205,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 205,
-        "x": 668,
-        "y": 2075.25,
-        "width": 240,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 208,
-      "text": "unlabelled graphic, candle-sea.svg",
-      "box": {
-        "backendDOMNodeId": 208,
-        "x": 948,
-        "y": 1835.515625,
-        "width": 272,
-        "height": 180
-      }
-    },
-    {
-      "backendDOMNodeId": 210,
-      "text": "Ocean Breeze, heading level 3",
-      "box": {
-        "backendDOMNodeId": 210,
-        "x": 964,
-        "y": 2039.109375,
-        "width": 240,
-        "height": 28.140625
-      }
-    },
-    {
-      "backendDOMNodeId": 212,
-      "text": "paragraph",
-      "box": {
-        "backendDOMNodeId": 212,
-        "x": 964,
-        "y": 2075.25,
-        "width": 240,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 220,
-      "text": "Hollow & Vine, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 222,
-      "text": "Hand-poured with love in the Pacific Northwest., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 223,
-      "text": "LineBreak",
-      "box": {
-        "backendDOMNodeId": 223,
-        "x": 130.71875,
-        "y": 2292.484375,
-        "width": 0,
-        "height": 16
-      }
-    },
-    {
-      "backendDOMNodeId": 224,
-      "text": "Crafting moments of calm, one candle at a time., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 240,
-      "text": "Shop, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 242,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 242,
-        "x": 358,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 245,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 245,
-        "x": 358,
-        "y": 2300.03125,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 248,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 248,
-        "x": 358,
-        "y": 2333.625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 251,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 251,
-        "x": 358,
-        "y": 2367.21875,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 256,
-      "text": "About, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 258,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 258,
-        "x": 656,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 261,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 261,
-        "x": 656,
-        "y": 2300.03125,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 264,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 264,
-        "x": 656,
-        "y": 2333.625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 267,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 267,
-        "x": 656,
-        "y": 2367.21875,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 272,
-      "text": "Support, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 274,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 274,
-        "x": 954,
-        "y": 2266.4375,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 277,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 277,
-        "x": 954,
-        "y": 2300.03125,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 280,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 280,
-        "x": 954,
-        "y": 2333.625,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 283,
-      "text": "list item",
-      "box": {
-        "backendDOMNodeId": 283,
-        "x": 954,
-        "y": 2367.21875,
-        "width": 266,
-        "height": 25.59375
-      }
-    },
-    {
-      "backendDOMNodeId": 288,
-      "text": "© 2026 Hollow & Vine. All rights reserved., StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Hollow & Vine, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 29,
-      "text": "Home, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 31,
-      "text": "Shop, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 33,
-      "text": "About, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 35,
-      "text": "Contact, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 50,
-      "text": "Home, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "›, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 53,
-      "text": "Shop, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "›, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 56,
-      "text": "Midnight Wood, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Midnight Wood, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Product details, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$32.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Experience the warmth and depth of Midnight Wood, our signature scent that, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "captures the essence of a quiet evening by the fire. This hand-poured soy, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "candle features a rich blend of black coffee, aged oak, and tobacco leaf,, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "creating an aroma that speaks of cozy evenings and quiet contemplation., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Hand-poured in small batches with 100% natural soy wax, premium, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "fragrance oils, and cotton wicks. Each candle burns cleanly for 60+ hours., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Amber Glass, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Clear Glass, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Ceramic, InlineTextBox",
-      "box": null
     },
     {
       "backendDOMNodeId": 122,
@@ -20822,149 +19944,314 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Add to Cart, InlineTextBox",
+      "backendDOMNodeId": 139,
+      "text": "Add to Cart, button",
+      "box": {
+        "backendDOMNodeId": 139,
+        "x": 670,
+        "y": 1147.578125,
+        "width": 173.671875,
+        "height": 57.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 141,
+      "text": "Add to wishlist, button",
+      "box": {
+        "backendDOMNodeId": 141,
+        "x": 859.671875,
+        "y": 1147.578125,
+        "width": 56,
+        "height": 56
+      }
+    },
+    {
+      "backendDOMNodeId": 147,
+      "text": "What Our Customers Say, heading level 2",
+      "box": {
+        "backendDOMNodeId": 147,
+        "x": 60,
+        "y": 1325.171875,
+        "width": 1160,
+        "height": 38.390625
+      }
+    },
+    {
+      "backendDOMNodeId": 153,
+      "text": "Sarah M.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "What Our Customers Say, InlineTextBox",
+      "backendDOMNodeId": 155,
+      "text": "★★★★★",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "This is my favorite candle! The Midnight, InlineTextBox",
+      "backendDOMNodeId": 157,
+      "text": "This is my favorite candle! The Midnight Wood scent is absolutely divine. It's warm, comforting, and not too strong. The burn time is excellent too.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Wood scent is absolutely divine. It's warm,, InlineTextBox",
+      "backendDOMNodeId": 159,
+      "text": "Reviewed on November 20, 2026",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "comforting, and not too strong. The burn, InlineTextBox",
+      "backendDOMNodeId": 163,
+      "text": "James R.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "time is excellent too., InlineTextBox",
+      "backendDOMNodeId": 165,
+      "text": "★★★★★",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Hollow & Vine has the best scents. Midnight, InlineTextBox",
+      "backendDOMNodeId": 167,
+      "text": "Hollow & Vine has the best scents. Midnight Wood is perfect for my home office - it helps me focus but keeps things cozy. Highly recommend!",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Wood is perfect for my home office - it helps, InlineTextBox",
+      "backendDOMNodeId": 169,
+      "text": "Reviewed on November 20, 2026",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "me focus but keeps things cozy. Highly, InlineTextBox",
+      "backendDOMNodeId": 173,
+      "text": "Emily T.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "recommend!, InlineTextBox",
+      "backendDOMNodeId": 175,
+      "text": "★★★★★",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Beautiful packaging and an amazing scent., InlineTextBox",
+      "backendDOMNodeId": 177,
+      "text": "Beautiful packaging and an amazing scent. This candle smells exactly like the photos - rich and sophisticated. Fast shipping too!",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "This candle smells exactly like the photos -, InlineTextBox",
+      "backendDOMNodeId": 179,
+      "text": "Reviewed on November 20, 2026",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "rich and sophisticated. Fast shipping too!, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 183,
+      "text": "Complete the Collection, heading level 2",
+      "box": {
+        "backendDOMNodeId": 183,
+        "x": 60,
+        "y": 1749.125,
+        "width": 1160,
+        "height": 38.390625
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Complete the Collection, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 187,
+      "text": "unlabelled graphic, candle-lavender.svg",
+      "box": {
+        "backendDOMNodeId": 187,
+        "x": 60,
+        "y": 1835.515625,
+        "width": 272,
+        "height": 180
+      }
     },
     {
-      "backendDOMNodeId": 190,
-      "text": "Lavender Haven, StaticText",
-      "box": null
+      "backendDOMNodeId": 189,
+      "text": "Lavender Haven, heading level 3",
+      "box": {
+        "backendDOMNodeId": 189,
+        "x": 76,
+        "y": 2039.109375,
+        "width": 240,
+        "height": 28.140625
+      }
     },
     {
       "backendDOMNodeId": 192,
-      "text": "$28.00, StaticText",
+      "text": "$28.00",
       "box": null
     },
     {
-      "backendDOMNodeId": 197,
-      "text": "Cedar Forest, StaticText",
-      "box": null
+      "backendDOMNodeId": 194,
+      "text": "unlabelled graphic, candle-cedar.svg",
+      "box": {
+        "backendDOMNodeId": 194,
+        "x": 356,
+        "y": 1835.515625,
+        "width": 272,
+        "height": 180
+      }
+    },
+    {
+      "backendDOMNodeId": 196,
+      "text": "Cedar Forest, heading level 3",
+      "box": {
+        "backendDOMNodeId": 196,
+        "x": 372,
+        "y": 2039.109375,
+        "width": 240,
+        "height": 28.140625
+      }
     },
     {
       "backendDOMNodeId": 199,
-      "text": "$34.00, StaticText",
+      "text": "$34.00",
       "box": null
     },
     {
-      "backendDOMNodeId": 204,
-      "text": "Wildflower Meadow, StaticText",
-      "box": null
+      "backendDOMNodeId": 201,
+      "text": "unlabelled graphic, candle-meadow.svg",
+      "box": {
+        "backendDOMNodeId": 201,
+        "x": 652,
+        "y": 1835.515625,
+        "width": 272,
+        "height": 180
+      }
+    },
+    {
+      "backendDOMNodeId": 203,
+      "text": "Wildflower Meadow, heading level 3",
+      "box": {
+        "backendDOMNodeId": 203,
+        "x": 668,
+        "y": 2039.109375,
+        "width": 240,
+        "height": 28.140625
+      }
     },
     {
       "backendDOMNodeId": 206,
-      "text": "$30.00, StaticText",
+      "text": "$30.00",
       "box": null
     },
     {
-      "backendDOMNodeId": 211,
-      "text": "Ocean Breeze, StaticText",
-      "box": null
+      "backendDOMNodeId": 208,
+      "text": "unlabelled graphic, candle-sea.svg",
+      "box": {
+        "backendDOMNodeId": 208,
+        "x": 948,
+        "y": 1835.515625,
+        "width": 272,
+        "height": 180
+      }
+    },
+    {
+      "backendDOMNodeId": 210,
+      "text": "Ocean Breeze, heading level 3",
+      "box": {
+        "backendDOMNodeId": 210,
+        "x": 964,
+        "y": 2039.109375,
+        "width": 240,
+        "height": 28.140625
+      }
     },
     {
       "backendDOMNodeId": 213,
-      "text": "$29.00, StaticText",
+      "text": "$29.00",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Hollow & Vine, InlineTextBox",
+      "backendDOMNodeId": 215,
+      "text": "content info",
+      "box": {
+        "backendDOMNodeId": 215,
+        "x": 0,
+        "y": 2176.84375,
+        "width": 1280,
+        "height": 332.15625
+      }
+    },
+    {
+      "backendDOMNodeId": 219,
+      "text": "Hollow & Vine, heading level 4",
+      "box": {
+        "backendDOMNodeId": 219,
+        "x": 60,
+        "y": 2224.84375,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 222,
+      "text": "Hand-poured with love in the Pacific Northwest.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Hand-poured with love in the Pacific, InlineTextBox",
+      "backendDOMNodeId": 224,
+      "text": "Crafting moments of calm, one candle at a time.",
       "box": null
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Northwest., InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 227,
+      "text": "link",
+      "box": {
+        "backendDOMNodeId": 227,
+        "x": 60,
+        "y": 2358.625,
+        "width": 32,
+        "height": 32
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 232,
+      "text": "Facebook, link",
+      "box": {
+        "backendDOMNodeId": 232,
+        "x": 108,
+        "y": 2358.625,
+        "width": 32,
+        "height": 32
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Crafting moments of calm, one candle at, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 235,
+      "text": "Pinterest, link",
+      "box": {
+        "backendDOMNodeId": 235,
+        "x": 156,
+        "y": 2358.625,
+        "width": 32,
+        "height": 32
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "a time., InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 239,
+      "text": "Shop, heading level 4",
+      "box": {
+        "backendDOMNodeId": 239,
+        "x": 358,
+        "y": 2224.84375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Shop, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 241,
+      "text": "list",
+      "box": {
+        "backendDOMNodeId": 241,
+        "x": 358,
+        "y": 2266.4375,
+        "width": 266,
+        "height": 126.375
+      }
+    },
+    {
+      "backendDOMNodeId": 242,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 242,
+        "x": 358,
+        "y": 2266.4375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
       "backendDOMNodeId": 243,
@@ -20975,6 +20262,17 @@
         "y": 2271.4375,
         "width": 78.109375,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 245,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 245,
+        "x": 358,
+        "y": 2300.03125,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -20989,6 +20287,17 @@
       }
     },
     {
+      "backendDOMNodeId": 248,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 248,
+        "x": 358,
+        "y": 2333.625,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
       "backendDOMNodeId": 249,
       "text": "New Arrivals, link",
       "box": {
@@ -20997,6 +20306,17 @@
         "y": 2338.625,
         "width": 82.53125,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 251,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 251,
+        "x": 358,
+        "y": 2367.21875,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -21011,9 +20331,37 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "About, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 255,
+      "text": "About, heading level 4",
+      "box": {
+        "backendDOMNodeId": 255,
+        "x": 656,
+        "y": 2224.84375,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 257,
+      "text": "list",
+      "box": {
+        "backendDOMNodeId": 257,
+        "x": 656,
+        "y": 2266.4375,
+        "width": 266,
+        "height": 126.375
+      }
+    },
+    {
+      "backendDOMNodeId": 258,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 258,
+        "x": 656,
+        "y": 2266.4375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
       "backendDOMNodeId": 259,
@@ -21024,6 +20372,17 @@
         "y": 2271.4375,
         "width": 62.171875,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 261,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 261,
+        "x": 656,
+        "y": 2300.03125,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -21038,6 +20397,17 @@
       }
     },
     {
+      "backendDOMNodeId": 264,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 264,
+        "x": 656,
+        "y": 2333.625,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
       "backendDOMNodeId": 265,
       "text": "FAQ, link",
       "box": {
@@ -21046,6 +20416,17 @@
         "y": 2338.625,
         "width": 29.015625,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 267,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 267,
+        "x": 656,
+        "y": 2367.21875,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -21060,9 +20441,37 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "Support, InlineTextBox",
-      "box": null
+      "backendDOMNodeId": 271,
+      "text": "Support, heading level 4",
+      "box": {
+        "backendDOMNodeId": 271,
+        "x": 954,
+        "y": 2224.84375,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
+      "backendDOMNodeId": 273,
+      "text": "list",
+      "box": {
+        "backendDOMNodeId": 273,
+        "x": 954,
+        "y": 2266.4375,
+        "width": 266,
+        "height": 126.375
+      }
+    },
+    {
+      "backendDOMNodeId": 274,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 274,
+        "x": 954,
+        "y": 2266.4375,
+        "width": 266,
+        "height": 25.59375
+      }
     },
     {
       "backendDOMNodeId": 275,
@@ -21073,6 +20482,17 @@
         "y": 2271.4375,
         "width": 125.328125,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 277,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 277,
+        "x": 954,
+        "y": 2300.03125,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -21087,6 +20507,17 @@
       }
     },
     {
+      "backendDOMNodeId": 280,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 280,
+        "x": 954,
+        "y": 2333.625,
+        "width": 266,
+        "height": 25.59375
+      }
+    },
+    {
       "backendDOMNodeId": 281,
       "text": "Privacy Policy, link",
       "box": {
@@ -21095,6 +20526,17 @@
         "y": 2338.625,
         "width": 88.921875,
         "height": 16
+      }
+    },
+    {
+      "backendDOMNodeId": 283,
+      "text": "list item",
+      "box": {
+        "backendDOMNodeId": 283,
+        "x": 954,
+        "y": 2367.21875,
+        "width": 266,
+        "height": 25.59375
       }
     },
     {
@@ -21109,203 +20551,8 @@
       }
     },
     {
-      "backendDOMNodeId": 0,
-      "text": "© 2026 Hollow & Vine. All rights reserved., InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Home, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shop, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "About, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Contact, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Home, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shop, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Midnight Wood, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Lavender Haven, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$28.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Cedar Forest, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$34.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Wildflower Meadow, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$30.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Ocean Breeze, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "$29.00, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 244,
-      "text": "All Products, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 247,
-      "text": "Best Sellers, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 250,
-      "text": "New Arrivals, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 253,
-      "text": "Gift Sets, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 260,
-      "text": "Our Story, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 263,
-      "text": "Sustainability, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 266,
-      "text": "FAQ, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 269,
-      "text": "Contact, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 276,
-      "text": "Shipping & Returns, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 279,
-      "text": "Care Guide, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 282,
-      "text": "Privacy Policy, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 285,
-      "text": "Terms of Service, StaticText",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "All Products, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Best Sellers, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "New Arrivals, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Gift Sets, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Our Story, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Sustainability, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "FAQ, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Contact, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Shipping & Returns, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Care Guide, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Privacy Policy, InlineTextBox",
-      "box": null
-    },
-    {
-      "backendDOMNodeId": 0,
-      "text": "Terms of Service, InlineTextBox",
+      "backendDOMNodeId": 288,
+      "text": "© 2026 Hollow & Vine. All rights reserved.",
       "box": null
     }
   ]

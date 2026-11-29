@@ -264,7 +264,16 @@ Where:
 | `alert` | `"alert"` |
 | `status` | `"status"` |
 | `log` | `"log"` |
-| All others | use the raw role string |
+| `group` | `"group"` |
+| `figure` | `"figure"` |
+| `tablist` | `"tab list"` |
+| `tabpanel` | `"tab panel"` |
+| `paragraph` | `"paragraph"` |
+| `StaticText` | speak the name only, with no role word |
+| `InlineTextBox`, `LabelText`, `LineBreak`, `ListMarker`, `MenuListPopup` | skip entirely |
+| `RootWebArea` | `"<name>, document"` |
+| `paragraph`, `group`, `sectionheader`, `figure`, `Section`, `Div` | skip when unnamed; when named, speak the name plus the label above |
+| All others (not in this table, or a role starting with an uppercase letter) | speak the name only; never the raw role string |
 | `generic`, `none`, `presentation` | skip entirely |
 
 ### State rules
@@ -284,9 +293,13 @@ Include state only when it is relevant to the role:
 | Any | `disabled` (if `aria-disabled=true` or `:disabled`) | append `"dimmed"` |
 | Any | `required` (if `aria-required=true` or `required`) | append `"required"` |
 
+### Speech track order
+
+`buildSpeechTrack` reads the tree depth-first from the root through `childIds`, passing silently through ignored nodes; nodes the walk does not reach follow in array order. A `StaticText` line is left out when its nearest speaking ancestor has a non-empty name that contains the text (the ancestor already said it).
+
 ### Property-based test invariants for speech
 
-1. **Role always present:** `announcement(node)` always contains the role label for the node's role, unless the role is `generic`, `none`, or `presentation`.
+1. **Role label present:** `announcement(node)` contains the role label for every role in the role label map (an unnamed `paragraph`, `group` or `figure` is skipped, and `generic`, `none` and `presentation` are never announced).
 2. **Name included iff non-empty:** the name appears in the announcement if and only if `axNode.name.value.trim().length > 0`.
 3. **No extra content:** the announcement contains only name, role, and state — no fabricated text, no element IDs, no HTML snippets.
 4. **Generic nodes skipped:** a node with role `generic`, `none`, or `presentation` returns an empty string (do not speak it).

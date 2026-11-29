@@ -17,7 +17,32 @@ export type ExplanationContext = {
   mouseOnly?: boolean // The Veiled: the hidden controls work with a mouse but the keyboard cannot reach them
 }
 
-export type FixContext = ExplanationContext
+/** The element a fix is written for. Every field is optional; values are cleaned before they reach a snippet. */
+export type FixContext = ExplanationContext & {
+  tag?: string // lower-case tag name
+  elementId?: string // the id attribute
+  inputType?: string // the type attribute
+  className?: string // the class attribute
+  href?: string // the href attribute
+}
+
+const SAFE_CHARS = /[^A-Za-z0-9 _:.@/#-]/g
+const FORBIDDEN_VALUE = /document\.|innerHTML|setAttribute|MutationObserver|\beval\b|\bnew\s+Function\b|script/i
+const VOID_TAGS: ReadonlySet<string> = new Set(['input', 'img', 'br', 'hr'])
+const NATIVE_TAGS: ReadonlySet<string> = new Set(['a', 'button', 'input', 'select', 'textarea', 'summary'])
+
+/** A value safe to put inside a double-quoted attribute: only [A-Za-z0-9 _:.@/#-], at most 60 characters. */
+function clean(value: string | undefined): string {
+  const out = (value ?? '').replace(SAFE_CHARS, '').trim().slice(0, 60).trim()
+  return FORBIDDEN_VALUE.test(out) ? '' : out
+}
+
+function cleanTag(tag: string | undefined): string {
+  return /^[a-z][a-z0-9-]{0,30}$/.test(tag ?? '') && !FORBIDDEN_VALUE.test(tag ?? '') ? (tag ?? '') : ''
+}
+
+const hasElement = (ctx: FixContext): boolean =>
+  [ctx.tag, ctx.elementId, ctx.inputType, ctx.className, ctx.href].some((v) => v !== undefined)
 
 const labelOf = (role: string | undefined): string => (role === undefined ? 'control' : (ROLE_LABEL_MAP[role] ?? role))
 
@@ -31,8 +56,8 @@ function shatteredExplanation(ctx: ExplanationContext): string {
 
 function whisperingExplanation(ctx: ExplanationContext): string {
   if (ctx.fieldCase === 'placeholder') {
-    const text = ctx.placeholder === undefined ? 'The placeholder text' : `The placeholder text "${ctx.placeholder}"`
-    return `Form field uses its placeholder as its label. ${text} disappears when the user types.`
+    const text = ctx.placeholder === undefined ? 'its placeholder' : `its placeholder "${ctx.placeholder}"`
+    return `Form field gets its accessible name only from ${text}: no <label>, aria-label or aria-labelledby is tied to it, so a caption shown next to it is not announced. The placeholder also disappears when the user types.`
   }
   return 'Form field has no accessible label. Screen-reader users do not know what to enter.'
 }
@@ -106,26 +131,55 @@ export function generatePersona(type: HauntingType): string {
   }
 }
 
-function nameless(ctx: FixContext): HauntingFix {
+function attrs(pairs: ReadonlyArray<readonly [string, string]>): string {
+  return pairs.filter(([, v]) => v !== '').map(([k, v]) => ` ${k}="${v}"`).join('')
+}
+
+const NAMELESS_INSTRUCTION = 'Name it after what it does (for example Search or Open cart), not what the icon looks like.'
+
+function namelessOnElement(ctx: FixContext): string {
   const role = ctx.role ?? 'button'
-  if (role === 'link') {
-    return {
-      instruction: 'Give the link an accessible name: visible text, or an aria-label when it only shows an icon.',
-      codeSnippet: '<a href="/page" aria-label="Descriptive link name">…</a>',
-    }
-  }
-  return {
-    instruction: 'Give the control an accessible name: visible text, or an aria-label when it only shows an icon.',
-    codeSnippet: '<button type="button" aria-label="Describe the action">…</button>',
-  }
+  const fallback = role === 'link' ? 'a' : 'button'
+  const tag = cleanTag(ctx.tag) || fallback
+  const roleAttr: ReadonlyArray<readonly [string, string]> = NATIVE_TAGS.has(tag) ? [] : [['role', clean(role)]]
+  const open = `<${tag}${attrs([['class', clean(ctx.className)], ['href', clean(ctx.href)], ['type', clean(ctx.inputType)], ...roleAttr])} aria-label="(what it does, e.g. Search)">`
+  return VOID_TAGS.has(tag) ? open : `${open}…</${tag}>`
+}
+
+function nameless(ctx: FixContext): HauntingFix {
+  if (hasElement(ctx)) return { instruction: NAMELESS_INSTRUCTION, codeSnippet: namelessOnElement(ctx) }
+  const snippet =
+    ctx.role === 'link'
+      ? '<a href="/page" aria-label="(what it does, e.g. Search)">…</a>'
+      : '<button type="button" aria-label="(what it does, e.g. Search)">…</button>'
+  return { instruction: NAMELESS_INSTRUCTION, codeSnippet: snippet }
+}
+
+/** `cardNumber` becomes "Card number"; an empty or unusable id gives "Field name". */
+function labelFromId(id: string): string {
+  const words = id.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[^A-Za-z0-9]+/g, ' ').trim().toLowerCase()
+  return words === '' ? 'Field name' : words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+function fieldSnippet(ctx: FixContext): string {
+  const id = clean(ctx.elementId).replace(/ /g, '') || 'field-id'
+  const label = id === 'field-id' ? 'Field name' : labelFromId(id)
+  const example = clean(ctx.placeholder)
+  const type = clean(ctx.inputType) || 'text'
+  const placeholder = attrs([['placeholder', example]])
+  const lines = [`<label for="${id}">${label}</label>`]
+  if (cleanTag(ctx.tag) === 'textarea') lines.push(`<textarea id="${id}"${placeholder}></textarea>`)
+  else lines.push(`<input id="${id}" type="${type}"${placeholder}${type === 'email' ? ' autocomplete="email"' : ''}>`)
+  return lines.join('\n')
 }
 
 function whispering(ctx: FixContext): HauntingFix {
   const instruction =
     ctx.fieldCase === 'placeholder'
-      ? 'Add a visible <label> tied to the field. Keep the placeholder only as an example value.'
+      ? 'Tie the field to its visible caption: make the caption a <label for> the field (or point aria-labelledby at it). Keep the placeholder only as an example value.'
       : 'Add a visible <label> tied to the field, or an aria-label when no visible label fits.'
-  return { instruction, codeSnippet: '<label for="email">Email address</label>\n<input id="email" type="email" autocomplete="email">' }
+  const generic = '<label for="email">Email address</label>\n<input id="email" type="email" autocomplete="email">'
+  return { instruction, codeSnippet: hasElement(ctx) ? fieldSnippet(ctx) : generic }
 }
 
 function shattered(ctx: FixContext): HauntingFix {

@@ -81,6 +81,38 @@ describe('explanation, persona and fix', () => {
     expect(generateFix('WhisperingField', { fieldCase: 'placeholder' }).instruction).toContain('placeholder')
   })
 
+  it('the Whispering Field fix is built from the real field', () => {
+    const withId = generateFix('WhisperingField', { fieldCase: 'placeholder', tag: 'input', elementId: 'cardNumber', inputType: 'text', placeholder: '1234 5678' })
+    expect(withId.codeSnippet).toBe('<label for="cardNumber">Card number</label>\n<input id="cardNumber" type="text" placeholder="1234 5678">')
+    expect(withId.instruction).toContain('visible caption')
+    const noId = generateFix('WhisperingField', { fieldCase: 'empty', tag: 'input', inputType: 'search' }).codeSnippet
+    expect(noId).toBe('<label for="field-id">Field name</label>\n<input id="field-id" type="search">')
+    expect(generateFix('WhisperingField', { fieldCase: 'empty', tag: 'input', elementId: 'email', inputType: 'email' }).codeSnippet).toContain('autocomplete="email"')
+    expect(withId.codeSnippet).not.toContain('autocomplete')
+  })
+
+  it('the Nameless Spirit fix rebuilds the element opening tag', () => {
+    const fix = generateFix('NamelessSpirit', { role: 'link', tag: 'a', className: 'icon-btn', href: '/cart' })
+    expect(fix.codeSnippet).toBe('<a class="icon-btn" href="/cart" aria-label="(what it does, e.g. Search)">…</a>')
+    expect(fix.instruction).toContain('not what the icon looks like')
+    const button = generateFix('NamelessSpirit', { role: 'button', tag: 'button', inputType: 'submit' }).codeSnippet
+    expect(button).toBe('<button type="submit" aria-label="(what it does, e.g. Search)">…</button>')
+  })
+
+  it('snippet values are cleaned: no quote, angle bracket or forbidden token gets in, and values stop at 60 characters', () => {
+    const evil = generateFix('NamelessSpirit', { role: 'button', tag: 'button', className: 'a" onclick="x"><script>', href: 'document.cookie' }).codeSnippet
+    expect(evil).not.toMatch(/script|document\.|onclick="/)
+    expect((evil.match(/"/g) ?? []).length % 2).toBe(0)
+    const long = generateFix('WhisperingField', { fieldCase: 'empty', tag: 'input', elementId: 'a'.repeat(100) }).codeSnippet
+    expect(/for="(a+)"/.exec(long)?.[1]?.length).toBe(60)
+  })
+
+  it('the placeholder explanation says the name comes only from the placeholder', () => {
+    const text = generateExplanation('WhisperingField', { fieldCase: 'placeholder', placeholder: 'Card Number' })
+    expect(text).toContain('only from its placeholder "Card Number"')
+    expect(text).toContain('no <label>, aria-label or aria-labelledby')
+  })
+
   it('the Silent Tongue fix is a valid BCP 47 tag', () => {
     const lang = /lang="([^"]+)"/.exec(generateFix('SilentTongue').codeSnippet)?.[1] ?? ''
     expect(BCP47_PRIMARY.test(lang)).toBe(true)
