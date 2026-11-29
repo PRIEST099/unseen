@@ -1068,3 +1068,32 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
 ## 2026-11-29 · Run 57 · started (teammate irumvag, own Kiro credits)
 - Branched from `kiro/run-56-real-speech` (PR #5).
+
+## 2026-11-29 · Run 57: deep links and mobile gap (teammate irumvag, own Kiro credits)
+- **Instruction:** `docs/brief/prompts/57-deep-links-and-mobile-gap.md`, written by the teammate's Claude Code session from its judge review.
+- **Command:** the run 55 command, with this prompt.
+- **Kiro produced:**
+  - `assembleReplay` writes `sample/<id>/{,keyboard/,whisper/,daylight/}index.html` copies; `404.html` is kept.
+  - `serve-replay.mjs` redirects a folder URL without a trailing slash to its slash form, as Pages does.
+  - The status line reserves space only while Spirit Sight is open or has text. The layout now shifts once, when the user opens Spirit Sight, which is an expected shift.
+  - New tests: a unit test for `assembleReplay`, a replay e2e check for status 200, and an e2e check that the gap on mobile is at most 32 px.
+- **Claude Code verification (independent):**
+  - no existing test line was removed;
+  - typecheck is clean;
+  - core 729, MCP 184, web **648**, e2e **146**, replay **26**;
+  - VERIFY PASSED;
+  - `dist-replay/sample/<id>/` holds `index.html`, `keyboard/`, `whisper/` and `daylight/` for all 4 samples.
+- **Totals after runs 55–57:**
+
+  | Suite | Tests |
+  |---|---|
+  | Core unit | 729 |
+  | Core real-browser | 120 |
+  | MCP unit | 184 |
+  | MCP integration | 35 (not re-run here) |
+  | Web unit | 648 |
+  | Web e2e | 146 |
+  | Replay | 26 |
+  | **Total** | **1,888** |
+
+  Update the README and Devpost counts once #4–#6 are merged.
