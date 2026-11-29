@@ -11,6 +11,7 @@ import {
   isSnippetShortened,
   personaLine,
   relatedIssues,
+  shortenSvgGeometry,
   SNIPPET_LIMIT,
   SNIPPET_SHORTENED_NOTE,
 } from './haunting-detail'
@@ -153,5 +154,18 @@ describe('buildKiroPrompt offending HTML', () => {
   it('keeps the plain label for a whole snippet', () => {
     const prompt = buildKiroPrompt(makeHaunting({ htmlSnippet: '<img src="a.png">' }), 'el', 'https://x.example/')
     expect(prompt).toContain('Offending HTML:\n```html\n<img src="a.png">\n```')
+  })
+})
+
+describe('shortenSvgGeometry', () => {
+  it('replaces long d and points values and leaves short ones and other attributes', () => {
+    const long = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z'
+    const result = shortenSvgGeometry(`<svg viewBox="0 0 24 24"><path d="${long}"/><path d="M0 0h4"/><polyline points='${long}'/></svg>`)
+    expect(result.shortened).toBe(true)
+    expect(result.text).toBe(`<svg viewBox="0 0 24 24"><path d="…"/><path d="M0 0h4"/><polyline points='…'/></svg>`)
+  })
+
+  it('reports nothing shortened for a plain snippet', () => {
+    expect(shortenSvgGeometry('<button class="buy"></button>')).toEqual({ text: '<button class="buy"></button>', shortened: false })
   })
 })

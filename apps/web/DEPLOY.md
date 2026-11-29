@@ -117,7 +117,7 @@ Without arguments the script records every sample: the three Cursed Shop pages (
 npm run build-samples -w @the-unseen/web -- --only kiro-dev
 ```
 
-With `--only`, the script records just that sample and merges its entry into `samples/index.json`: an entry with the same id is replaced in place, a new id is appended, and every other entry and file stays as it was. An unknown id is an error that lists the known ids (`cursed-shop-index`, `cursed-shop-product`, `cursed-shop-checkout`, `kiro-dev`). The shop server is only started when a shop sample is recorded.
+With `--only`, the script records just that sample and merges its entry into `samples/index.json`: an entry with the same id is replaced in place, a new id is appended, and every other entry and file stays as it was. An unknown id is an error that lists the known ids (`cursed-shop-index`, `cursed-shop-product`, `cursed-shop-checkout`, `kiro-dev`). The shop server is only started when a shop sample is recorded. A run without `--only` needs kiro.dev to be reachable, and a failed run changes no files: every audit finishes before any sample file or `index.json` is written.
 
 The `kiro-dev` sample is a dated snapshot of https://kiro.dev/, a site we do not control. It is audited like any user's URL (the SSRF guard applies) and recorded with its real URL, and its name carries the recording date (`kiro.dev (recorded 29 November 2026)`). Its findings change when the site changes. Re-record it only on purpose, with `--only kiro-dev`. A run without `--only` records it too and replaces the snapshot; to refresh a single shop sample without touching it, pass that sample's id. The `--only kiro-dev` run never changes the three shop samples.
 

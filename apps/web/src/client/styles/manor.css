@@ -312,11 +312,21 @@ h2 {
 
 /* A slim framed painting above each lens. In normal flow, never under any text. */
 .lens-banner {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.painting.lens-banner {
+  border-width: 1rem;
+}
+
+@media (max-width: 40rem) {
+  .painting.lens-banner {
+    border-width: 0.75rem;
+  }
 }
 
 .lens-banner img {
-  height: clamp(7rem, 4rem + 9vw, 12rem);
+  height: clamp(4.5rem, 2.5rem + 5vw, 7.5rem);
   /* Still, on purpose: the audit views settle completely (the tests and Daylight's calm rely on
      no endless animation), so all the motion stays in the fog and the ghosts. */
 }

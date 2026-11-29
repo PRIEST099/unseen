@@ -77,21 +77,31 @@ function startShopServer() {
 }
 
 // A shop page is audited on the throwaway local server, which is why it needs allowPrivate.
-async function buildShopSample({ id, page, name }, port) {
+async function auditShopSample({ id, page, name }, port) {
   const displayUrl = sampleDisplayUrl(page, publicBaseUrl)
   const classified = await auditAndClassify(`http://localhost:${port}/${page}`, { allowPrivate: true })
-  return writeSample({ id, name, displayUrl, classified })
+  return { id, name, displayUrl, classified }
 }
 
 // An external sample goes through the same path as a user's URL: no allowPrivate, so the SSRF guard applies.
-async function buildExternalSample({ id, url, site }) {
+async function auditExternalSample({ id, url, site }) {
   const classified = await auditAndClassify(url)
-  return writeSample({ id, name: externalSampleName(site, new Date()), displayUrl: url, classified })
+  return { id, name: externalSampleName(site, new Date()), displayUrl: url, classified }
 }
 
-async function writeSample({ id, name, displayUrl, classified }) {
-  classified.raw.auditedUrl = displayUrl
-  const speechTrack = buildSpeechTrack(classified.raw)
+// Audits only: nothing is written until every selected sample has been audited.
+async function auditSample(id, run) {
+  try {
+    const audited = await run()
+    audited.classified.raw.auditedUrl = audited.displayUrl
+    return { ...audited, speechTrack: buildSpeechTrack(audited.classified.raw) }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(`Auditing sample ${id} failed: ${reason}. No sample file was changed.`, { cause: error })
+  }
+}
+
+async function writeSample({ id, name, displayUrl, classified, speechTrack }) {
 
   const pngBuffer = Buffer.from(classified.raw.screenshotPng, 'base64')
   await writeFile(path.join(samplesDir, `${id}.png`), pngBuffer)
@@ -123,18 +133,18 @@ function logEntry(entry) {
   console.log(`  counts: ${JSON.stringify(entry.countsByType)}`)
 }
 
-async function recordAll(shopSamples, externalSamples) {
-  const manifest = []
+async function auditAll(shopSamples, externalSamples) {
+  const audited = []
   if (shopSamples.length > 0) {
     const shop = await startShopServer()
     try {
-      for (const sample of shopSamples) manifest.push(await buildShopSample(sample, shop.port))
+      for (const sample of shopSamples) audited.push(await auditSample(sample.id, () => auditShopSample(sample, shop.port)))
     } finally {
       await shop.close()
     }
   }
-  for (const sample of externalSamples) manifest.push(await buildExternalSample(sample))
-  return manifest
+  for (const sample of externalSamples) audited.push(await auditSample(sample.id, () => auditExternalSample(sample)))
+  return audited
 }
 
 const knownIds = [...SAMPLES, ...EXTERNAL_SAMPLES].map((sample) => sample.id)
@@ -142,9 +152,12 @@ const only = parseOnlyArg(process.argv.slice(2), knownIds)
 const shopSamples = SAMPLES.filter((sample) => only === undefined || sample.id === only)
 const externalSamples = EXTERNAL_SAMPLES.filter((sample) => only === undefined || sample.id === only)
 
-await mkdir(samplesDir, { recursive: true })
 try {
-  const entries = await recordAll(shopSamples, externalSamples)
+  // Every audit first; the first failure ends the run before any file is touched.
+  const audited = await auditAll(shopSamples, externalSamples)
+  await mkdir(samplesDir, { recursive: true })
+  const entries = []
+  for (const sample of audited) entries.push(await writeSample(sample))
   entries.forEach(logEntry)
   if (only === undefined) {
     await writeFile(path.join(samplesDir, 'index.json'), JSON.stringify(entries, null, 2))

@@ -192,4 +192,32 @@ test.describe('Whisper walk', () => {
     await expect(page.getByRole('checkbox', { name: 'Captions only' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Whisper walk' })).toHaveAttribute('aria-current', 'page')
   })
+
+  test('Next haunting jumps to the first announcement on a haunted element and names the haunting without changing the spoken text', async ({ page }) => {
+    const response = await page.request.get('/api/samples/cursed-shop-index')
+    const body: { speechTrack: TrackLine[]; result: { hauntings: Array<{ nodeIds: number[] }> } } = await response.json()
+    const { speechTrack: track, result } = body
+    const exact = result.hauntings
+      .map((haunting) => track.findIndex((line) => haunting.nodeIds.includes(line.backendDOMNodeId)))
+      .filter((index) => index >= 0)
+    expect(exact.length).toBeGreaterThan(0)
+    await openWhisper(page)
+
+    const previous = page.getByRole('button', { name: 'Previous haunting', exact: true })
+    const next = page.getByRole('button', { name: 'Next haunting', exact: true })
+    await expect(next).toBeEnabled()
+    await expect(page.locator('.whisper-haunting')).toHaveCount(0)
+    await next.click()
+
+    const counter = await page.locator('.whisper-counter').innerText()
+    const index = Number(counter.split(' of ')[0]) - 1
+    expect(index).toBeGreaterThan(0)
+    // A fallback to a descendant line can only land earlier than the first exact match.
+    expect(index).toBeLessThanOrEqual(Math.min(...exact))
+    await expect(page.locator('.whisper-haunting')).toHaveText(/^Haunting: .+ \((Wraith|Restless|Banished)\)/)
+    await expect(page.locator('.whisper-text')).toHaveText(track[index]?.text ?? '')
+    await expect(page.locator('.whisper-highlight')).toHaveClass(/is-haunted/)
+    // This is the first stop, so there is none before it.
+    await expect(previous).toBeDisabled()
+  })
 })

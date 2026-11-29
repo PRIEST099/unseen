@@ -1015,7 +1015,7 @@ useEffect(() => {
 **Activation Sequence** (standard motion):
 
 1. **User clicks "Open Spirit Sight"**
-   - Button state changes to `aria-pressed="true"` (label remains "Open Spirit Sight")
+   - Button state changes to `aria-pressed="true"` (label remains "Open Spirit Sight"). The button also carries a decorative inline SVG eye (`.icon`, `aria-hidden="true"`, `focusable="false"`) before its text: closed while off, open while on. The accessible name and `aria-pressed` are unchanged
    - Focus remains on the button (no focus movement)
 
 2. **Canvas fog layer appears** (800 ms)

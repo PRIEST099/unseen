@@ -1012,3 +1012,29 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 - **Devpost gallery:** the owner uploaded the 11 planned images. All 11 matched `devpost-gallery/CAPTIONS.md`; none were extra or duplicated. They were dragged into the planned order (the cover first) and given their captions. Caption 4 now says "each failure THE UNSEEN detects" instead of "every accessibility failure". One save hit Devpost's "submission has changed" conflict, because the drag-reorder is saved separately. A fresh reload showed the order and captions saved, and the description, video, links and tags unchanged.
 - **Additional info:** Startup Project is selected, with the founder confirmation, LinkedIn and startup website. The Best Student answer has school, year, programmes, student emails and LinkedIn for both members (in the form only, not in this repo). Draft saved; nothing submitted.
 - **Handoff:** `docs/HANDOFF.md` was rewritten for 29 November. The Devpost gallery images and captions are now in `docs/brief/submission/devpost-gallery/`, and the 13 blog images in `docs/brief/submission/blog-images/`, with `source/` to re-render the diagrams and retake the screenshots (the diagram script was re-run from its new home). The video source stays on the owner's machine (owner's choice), and the handoff says so.
+
+## 2026-11-29 · Run 55 · started (teammate irumvag, own Kiro credits)
+- Claimed by the teammate's Claude Code session. The judge-style review that prompted the order is in `docs/brief/review-notes/judge-review-teammate-2026-11-29.md`.
+
+## 2026-11-29 · Run 55: audit-view UX pass (teammate irumvag, own Kiro credits)
+- **Instruction:** `docs/brief/prompts/55-audit-view-ux-pass.md`, as the owner drafted it.
+- **Command:** `UNSEEN_CHROMIUM_CHANNEL=chromium kiro-cli chat --v3 --no-interactive --trust-workspace --agent unseen-builder --trust-tools=read,write,shell,run_command,@playwright --model auto < docs/brief/prompts/55-audit-view-ux-pass.md`. Kiro CLI 3.5.0 on macOS, model `auto`.
+- **First send failed.** Without `--trust-tools`, the macOS CLI refused Kiro's first shell call: "tool permission approval is not supported in non-interactive mode". The run was stopped with no file changes. The re-send added `--trust-tools`. The agent's own deny rules (git commit, push, reset or checkout; `rm -rf`; writes to the golden file and `docs/brief`) still apply, because deny always wins. **Use this flag on macOS in the handoff command.**
+- **Kiro produced:** all 10 items, plus 2 app fixes for e2e tests its changes had broken:
+  - a clean audit's sidebar no longer scrolls with nothing focusable;
+  - the toolbar status line reserves more height in the one-column layout.
+
+  No sample was re-recorded, and no existing expectation was weakened. The only removed test line is `parseSpeed('2')` → 1, because 2× is now a valid speed (§9). Deviations are noted in `spirit-sight-ui/tasks.md` Notes.
+- **Claude Code verification (independent):**
+  - `npm run build`: passes. `npm run typecheck`: clean.
+  - `npm test`: core 715, MCP 184, web **647** (up from 633).
+  - `npm run e2e -w @the-unseen/web`: **145/145** (up from 143), including the zero-haunting self-audit.
+  - Replay: build, then `e2e:replay` **25/25**.
+  - `verify.mjs`: VERIFY PASSED.
+  - **In a browser** (local replay build, 375×812):
+    - the wordmark's left edge is at 24 px (it was clipped);
+    - the view switcher is at y=344 (it was 1554);
+    - the replay form's disabled input and button show dashed borders with a `not-allowed` cursor;
+    - the severity key and the "What the markers mean" legend render.
+- **Minor, for later:** on mobile there is still about 100 px of empty space between "Open Spirit Sight" and "Audit another site". That is the status line's reserved height.
+- **Credits:** 27.82 of the teammate's 4,000 `kiroween26` bonus credits were used. That is the full balance before run 56, and includes the stopped first send (about nothing). The credits expire in 32 days.

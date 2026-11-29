@@ -50,3 +50,6 @@ export function severityRank(severity: HauntingSeverity): number {
 export function mostSevere(severities: readonly HauntingSeverity[]): HauntingSeverity {
   return SEVERITY_ORDER.find((severity) => severities.includes(severity)) ?? 'Banished'
 }
+
+/** Plain meaning of each severity word, for display next to the word (the core values are not renamed). */
+export const SEVERITY_MEANING: Record<HauntingSeverity, string> = { Wraith: 'critical', Restless: 'warning', Banished: 'minor' }

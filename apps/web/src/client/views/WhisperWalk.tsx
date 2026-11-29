@@ -9,7 +9,8 @@ import { useReducedMotion } from '../contexts/ReducedMotionContext'
 import { useWhisperPlayback } from '../hooks/useWhisperPlayback'
 import type { AuditSource } from '../utils/audit-source'
 import { isSpeechAvailable } from '../utils/whisper-speech'
-import { counterText, parseSpeed, SPEED_OPTIONS, speedLabel } from '../utils/whisper-walk'
+import { hauntingDisplayName } from '../utils/haunting-display'
+import { adjacentStop, counterText, hauntingStops, parseSpeed, SPEED_OPTIONS, speedLabel } from '../utils/whisper-walk'
 import type { WhisperSpeed } from '../utils/whisper-walk'
 
 type WhisperWalkProps = {
@@ -104,6 +105,7 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
   const voices = useVoices()
   const voice = voices.find((candidate) => candidate.voiceURI === voiceUri) ?? null
   const captionsOnly = captionsPreference || !speechAvailable
+  const { stops } = useMemo(() => hauntingStops(track, audit), [track, audit])
   const playback = useWhisperPlayback({ track, speed, captionsOnly, voice })
   // A moving painting ghost could be mistaken for the walk's Tab ghost: it holds still while this plays.
   useHoldGhostsStill(playback.playing)
@@ -112,6 +114,9 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
   const engaged = useRef(false)
   const line = track[playback.index]
   const box = line?.box ?? null
+  const currentStop = stops.find((stop) => stop.index === playback.index)
+  const previousStop = adjacentStop(stops, playback.index, -1)
+  const nextStop = adjacentStop(stops, playback.index, 1)
 
   useEffect(() => {
     // Bring the spoken element into view, but never move the page before the user has used a control.
@@ -129,6 +134,12 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
     engaged.current = true
     if (direction === 'back') playback.stepBack()
     else playback.stepForward()
+  }
+
+  const handleJump = (stop: { index: number } | null): void => {
+    if (stop === null) return
+    engaged.current = true
+    playback.jumpTo(stop.index)
   }
 
   return (
@@ -149,10 +160,15 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
               <div className="whisper-caption" aria-live={playback.playing && !captionsOnly ? 'off' : 'polite'} aria-atomic="true">
                 <p className="whisper-text">{line?.text}</p>
                 {line?.note !== undefined ? <p className="whisper-note">{line.note}</p> : null}
+                {currentStop === undefined ? null : (
+                  <p className="whisper-haunting">
+                    Haunting: {currentStop.hauntings.map((haunting) => `${hauntingDisplayName(haunting.type)} (${haunting.severity})`).join(', ')}
+                  </p>
+                )}
                 <p className="whisper-counter">{counterText(playback.index, track.length)}</p>
               </div>
               <p className="status-line" role="status">
-                {playback.finished ? `End of the walk: ${track.length} announcements.` : ''}
+                {playback.finished ? `End of the walk: ${track.length} announcements${stops.length > 0 ? `, ${stops.length} on haunted elements` : ''}.` : ''}
               </p>
               <div className="whisper-controls" role="group" aria-label="Playback controls">
                 <button type="button" className="button button-primary" onClick={playback.playing ? playback.pause : handlePlay}>
@@ -163,6 +179,12 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
                 </button>
                 <button type="button" className="button" onClick={() => handleStep('forward')}>
                   Step forward
+                </button>
+                <button type="button" className="button" disabled={previousStop === null} onClick={() => handleJump(previousStop)}>
+                  Previous haunting
+                </button>
+                <button type="button" className="button" disabled={nextStop === null} onClick={() => handleJump(nextStop)}>
+                  Next haunting
                 </button>
               </div>
               <WhisperSettings
@@ -189,7 +211,7 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
               viewBox={`0 0 ${scale.pngWidth} ${scale.pngHeight}`}
             >
               {box === null ? null : (
-                <g ref={highlightRef} className="whisper-highlight" data-node-id={line?.backendDOMNodeId}>
+                <g ref={highlightRef} className={currentStop === undefined ? 'whisper-highlight' : 'whisper-highlight is-haunted'} data-node-id={line?.backendDOMNodeId}>
                   <rect
                     className="whisper-highlight-halo"
                     x={box.x - HIGHLIGHT_PAD}

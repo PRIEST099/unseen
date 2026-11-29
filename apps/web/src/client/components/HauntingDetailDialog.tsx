@@ -3,7 +3,7 @@ import type { Haunting } from '@the-unseen/core'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 import { createPortal } from 'react-dom'
-import { hauntingDisplayName, SEVERITY_COLORS } from '../utils/haunting-display'
+import { hauntingDisplayName, SEVERITY_COLORS, SEVERITY_MEANING } from '../utils/haunting-display'
 import {
   buildKiroPrompt,
   criterionEntries,
@@ -14,6 +14,8 @@ import {
   isSnippetShortened,
   personaLine,
   relatedIssues,
+  shortenSvgGeometry,
+  SVG_SHORTENED_NOTE,
   SNIPPET_SHORTENED_NOTE,
 } from '../utils/haunting-detail'
 import { useBackdropDismiss } from '../utils/backdrop-dismiss'
@@ -64,12 +66,14 @@ function CriteriaSection({ haunting }: { haunting: Haunting }): ReactElement {
 /** The offending HTML, with a note when core shortened it; omitted when there is none. */
 function OffendingHtmlSection({ htmlSnippet }: { htmlSnippet: string }): ReactElement | null {
   if (!hasSnippet(htmlSnippet)) return null
+  const display = shortenSvgGeometry(htmlSnippet)
   return (
     <section>
       <h3>Offending HTML</h3>
       <pre className="dialog-code">
-        <code>{htmlSnippet}</code>
+        <code>{display.text}</code>
       </pre>
+      {display.shortened ? <p className="dialog-muted dialog-snippet-note">{SVG_SHORTENED_NOTE}</p> : null}
       {isSnippetShortened(htmlSnippet) ? <p className="dialog-muted dialog-snippet-note">{SNIPPET_SHORTENED_NOTE}</p> : null}
     </section>
   )
@@ -213,7 +217,7 @@ export function HauntingDetailDialog({
             </button>
           </div>
           <p>
-            <SeverityBadge haunting={haunting} />
+            <SeverityBadge haunting={haunting} /> <span className="dialog-muted">({SEVERITY_MEANING[haunting.severity]})</span>
           </p>
           <p>
             <strong>Affected element:</strong> {elementLabel}

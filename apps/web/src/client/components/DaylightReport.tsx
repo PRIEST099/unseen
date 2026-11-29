@@ -10,6 +10,7 @@ import { manualCheckHelp, manualCheckLabel } from '../utils/manual-check'
 import { scanRecord } from '../utils/scan-record'
 import { groupByWCAG } from '../utils/wcag-groups'
 import type { CriterionGroup } from '../utils/wcag-groups'
+import { SeverityKey } from './SeverityKey'
 import { LensNav } from './LensNav'
 
 type DaylightReportProps = {
@@ -175,6 +176,8 @@ export function DaylightReport({ audit, hostname, basePath, now = Date.now }: Da
       <p className="daylight-score">
         Haunting Score: <strong>{audit.score}/100</strong> ({plural(audit.hauntings.length, 'haunting')} detected)
       </p>
+
+      <SeverityKey />
 
       <div className="daylight-exports">
         <button type="button" className="button" onClick={() => runExport('md')}>

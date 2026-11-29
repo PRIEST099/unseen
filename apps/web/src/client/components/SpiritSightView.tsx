@@ -24,13 +24,15 @@ import {
 } from '../utils/fix-preview'
 import { HAUNTED_FILTER, OVERLAY_FADE_OUT_MS, hauntedExtent, revealedCount, waveCenter, waveProgress } from '../utils/fog-wave'
 import { hauntingDisplayName } from '../utils/haunting-display'
-import { buildAxLookup, buildOverlayLabel, elementLabel } from '../utils/overlay-label'
+import { buildAxLookup, buildElementTexts } from '../utils/overlay-label'
 import { hitRect, placeOverlays, stackingLevels } from '../utils/overlay-geometry'
+import type { Rect } from '../utils/overlay-geometry'
 import { pickSpokenHaunting, speakWhisper } from '../utils/whisper-speech'
 import { HauntingDetailDialog } from './HauntingDetailDialog'
 import { HauntingOverlay, OverlayDefs } from './HauntingOverlay'
 import { HauntingSidebar } from './HauntingSidebar'
 import { LensNav } from './LensNav'
+import { OverlayLegend } from './OverlayLegend'
 
 type SpiritSightViewProps = {
   source: AuditSource
@@ -44,6 +46,51 @@ type DialogState = { haunting: Haunting }
 type FocusTarget = { kind: 'overlay'; id: string } | { kind: 'sidebar' }
 
 const NO_IDS: ReadonlySet<string> = new Set()
+
+/** Closed eye while Spirit Sight is off, open eye while it is on. Decorative: the button's name is its text. */
+function EyeIcon({ open }: { open: boolean }): ReactElement {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {open ? (
+        <>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      ) : (
+        <path d="M2 10c2.5 4 6 6 10 6s7.5-2 10-6M6 14l-2 3M12 16v3M18 14l2 3" />
+      )}
+    </svg>
+  )
+}
+
+type TipProps = { text: string; anchor: Rect; bounds: { width: number; height: number } }
+
+/**
+ * The label of the hovered or focused marker, drawn above its box (below it when there is no room),
+ * clamped to the stage. The button keeps its own aria-label; this is plain visible text.
+ */
+function OverlayTip({ text, anchor, bounds }: TipProps): ReactElement {
+  const { width: boundsWidth, height: boundsHeight } = bounds
+  const ref = useRef<HTMLDivElement>(null)
+  const [place, setPlace] = useState<{ left: number; top: number } | null>(null)
+  useLayoutEffect(() => {
+    const tip = ref.current
+    if (tip === null) return
+    const gap = 6
+    const width = tip.offsetWidth
+    const height = tip.offsetHeight
+    const above = anchor.y - gap - height
+    const top = above >= 0 ? above : anchor.y + anchor.height + gap
+    const left = anchor.x + anchor.width / 2 - width / 2
+    const next = { left: Math.max(0, Math.min(left, boundsWidth - width)), top: Math.max(0, Math.min(top, boundsHeight - height)) }
+    setPlace((previous) => (previous?.left === next.left && previous.top === next.top ? previous : next))
+  }, [text, anchor.x, anchor.y, anchor.width, anchor.height, boundsWidth, boundsHeight])
+  return (
+    <div ref={ref} className="overlay-tip" style={{ left: place?.left ?? 0, top: place?.top ?? 0, visibility: place === null ? 'hidden' : 'visible' }}>
+      {text}
+    </div>
+  )
+}
 
 /** The skip link that must come first in the tab order lives in the app shell's slot. */
 function HauntingListSkipLink(): ReactElement | null {
@@ -75,6 +122,8 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
   const [natural, setNatural] = useState<PngSize | null>(null)
   const [imageFailed, setImageFailed] = useState(false)
   const [activeId, setActiveId] = useState<string | null>(null)
+  // The overlay button whose label is shown as a tooltip (hovered or focused).
+  const [tipId, setTipId] = useState<string | null>(null)
   const [dialog, setDialog] = useState<DialogState | null>(null)
   // Fix preview (task 3.2): hauntings taken out of this view only. The audit is never changed or re-run.
   const [previewed, setPreviewed] = useState<ReadonlySet<string>>(NO_IDS)
@@ -94,10 +143,8 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
   const scale = useScale(natural, frameRef)
   const pngWidth = natural?.width ?? audit.raw.viewportWidth
   const axLookup = useMemo(() => buildAxLookup(audit.raw.axNodes), [audit])
-  const labels = useMemo(
-    () => new Map(audit.hauntings.map((haunting) => [haunting.id, buildOverlayLabel(haunting, axLookup)] as const)),
-    [audit, axLookup],
-  )
+  const elementTexts = useMemo(() => buildElementTexts(audit.hauntings, axLookup, audit.raw.domNodes), [audit, axLookup])
+  const labels = useMemo(() => new Map([...elementTexts].map(([id, text]) => [id, text.label] as const)), [elementTexts])
   const placed = useMemo(() => placeOverlays(audit.hauntings, pngWidth), [audit, pngWidth])
   const levels = useMemo(() => stackingLevels(placed.map((item) => item.box)), [placed])
   const escapable = useMemo(() => escapableNodeIds(audit), [audit])
@@ -324,14 +371,23 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
   const interactive = rendered.filter(({ item }) => !previewed.has(item.haunting.id))
   // The whole time the overlay is open (from the click on the toggle, before any reveal) the painting ghost holds still.
   useHoldGhostsStill(open || rendered.length > 0)
+  const tipItem = interactive.find(({ item }) => item.haunting.id === tipId)
+  const tipRect =
+    tipItem === undefined || scale === null
+      ? null
+      : hitRect(tipItem.item.box, scale.scaleFactor, { width: scale.scaledWidth, height: scale.scaledHeight })
   const imageSize = scale === null ? undefined : { width: scale.scaledWidth, height: scale.scaledHeight }
 
   return (
     <>
       <HauntingListSkipLink />
+      <div className="lens-bar">
+        <LensNav basePath={basePath} current="spirit" />
+      </div>
       <div className="spirit-toolbar">
         {hauntingCount > 0 ? (
           <button type="button" className="button button-primary" aria-pressed={open} onClick={() => setOpen((previous) => !previous)}>
+            <EyeIcon open={open} />
             Open Spirit Sight
           </button>
         ) : null}
@@ -343,6 +399,7 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
           Audit another site
         </Link>
       </div>
+      {hauntingCount > 0 ? <OverlayLegend /> : null}
       <div className="spirit-layout">
         <HauntingSidebar
           audit={shown}
@@ -350,11 +407,7 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
           onOpen={openDialog}
           onActiveChange={setActiveId}
           preview={previewing ? { auditedScore: audit.score, audited: audit.hauntings, takenOut: previewed, onReset: resetPreview } : undefined}
-        >
-          <div className="sidebar-nav">
-            <LensNav basePath={basePath} current="spirit" />
-          </div>
-        </HauntingSidebar>
+        />
         <div className="stage-frame" ref={frameRef}>
           <div className="spirit-stage" style={imageSize}>
             <img
@@ -418,15 +471,28 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
                           data-haunting-id={item.haunting.id}
                           style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height, zIndex: levels[index] }}
                           onClick={(event) => openDialog(item.haunting, event.currentTarget)}
-                          onFocus={() => setActiveId(item.haunting.id)}
-                          onBlur={() => setActiveId(null)}
-                          onMouseEnter={() => setActiveId(item.haunting.id)}
-                          onMouseLeave={() => setActiveId(null)}
+                          onFocus={() => {
+                            setActiveId(item.haunting.id)
+                            setTipId(item.haunting.id)
+                          }}
+                          onBlur={() => {
+                            setActiveId(null)
+                            setTipId(null)
+                          }}
+                          onMouseEnter={() => {
+                            setActiveId(item.haunting.id)
+                            setTipId(item.haunting.id)
+                          }}
+                          onMouseLeave={() => {
+                            setActiveId(null)
+                            setTipId(null)
+                          }}
                         >
                           {banner ? 'The spirits speak a garbled tongue' : null}
                         </button>
                       )
                     })}
+                    {tipRect === null ? null : <OverlayTip text={labels.get(tipId ?? '') ?? ''} anchor={tipRect} bounds={{ width: scale.scaledWidth, height: scale.scaledHeight }} />}
                   </div>
                 ) : null}
               </>
@@ -438,7 +504,7 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
       {dialog !== null ? (
         <HauntingDetailDialog
           haunting={dialog.haunting}
-          elementLabel={elementLabel(dialog.haunting, axLookup)}
+          elementLabel={elementTexts.get(dialog.haunting.id)?.element ?? ''}
           auditedUrl={audit.raw.auditedUrl}
           onClose={closeDialog}
           onPreviewFix={previewFix}
