@@ -20,16 +20,19 @@
 
 /* The eye icon narrows the status line beside the toggle, so a long preview message can need a third line. */
 @media (max-width: 60rem) {
-  .spirit-toolbar .status-line {
+  .spirit-toolbar .status-line[data-reserved] {
     min-height: 4.5rem;
   }
+}
+
+.status-line[data-reserved] {
+  min-height: 3rem;
 }
 
 .status-line {
   flex: 1 1 16rem;
   /* Room for two lines: longer preview messages wrap, and a growing status line would push the
      screenshot down mid-animation (fix list item 20). */
-  min-height: 3rem;
   margin: 0;
   color: var(--color-ecto);
   font-weight: 700;

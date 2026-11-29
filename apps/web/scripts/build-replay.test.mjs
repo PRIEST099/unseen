@@ -40,6 +40,20 @@ describe('assembleReplay', () => {
     expect(await readdir(outDir)).toContain('.nojekyll')
   })
 
+  it('writes a byte-identical index.html for every sample deep link', async () => {
+    await writeFile(path.join(samplesDir, 'index.json'), JSON.stringify([{ id: 'a' }, { id: 'b' }]))
+    await writeSample('a')
+    await writeSample('b')
+    await assembleReplay({ samplesDir, outDir })
+    const index = await readFile(path.join(outDir, 'index.html'))
+    for (const id of ['a', 'b']) {
+      for (const sub of ['', 'keyboard', 'whisper', 'daylight']) {
+        const copy = await readFile(path.join(outDir, 'sample', id, sub, 'index.html'))
+        expect(copy.equals(index)).toBe(true)
+      }
+    }
+  })
+
   it('fails when a listed sample has a missing file', async () => {
     await writeFile(path.join(samplesDir, 'index.json'), JSON.stringify([{ id: 'a' }]))
     await writeFile(path.join(samplesDir, 'a.json'), '{}')

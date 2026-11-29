@@ -1,8 +1,8 @@
 // Finishes the replay build after `vite build --config vite.replay.config.ts`:
 //   - copies the pre-recorded samples into <out>/replay-data/ (index, audits with their speech tracks,
 //     screenshots, thumbnails), so the static site needs no API;
-//   - writes 404.html (a copy of index.html: GitHub Pages serves it for unknown paths, so deep links
-//     such as /unseen/sample/cursed-shop-index/daylight load the app);
+//   - writes 404.html (a copy of index.html) for unknown paths, and a real index.html copy for every sample
+//     deep link (sample/<id>/, keyboard, whisper, daylight) so Pages answers them with 200;
 //   - writes .nojekyll so Pages serves every file as is.
 // Never re-audits anything: it only copies what apps/web/samples already holds.
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -35,6 +35,14 @@ export async function assembleReplay({ samplesDir, outDir }) {
     }
   }
   await copyFile(path.join(outDir, 'index.html'), path.join(outDir, '404.html'))
+  // Pages has no rewrites: each deep link is a real file, so it is served with status 200.
+  for (const id of ids) {
+    for (const sub of ['', 'keyboard', 'whisper', 'daylight']) {
+      const dir = path.join(outDir, 'sample', id, sub)
+      await mkdir(dir, { recursive: true })
+      await copyFile(path.join(outDir, 'index.html'), path.join(dir, 'index.html'))
+    }
+  }
   await writeFile(path.join(outDir, '.nojekyll'), '')
   return ids
 }

@@ -167,7 +167,7 @@ export function WhisperWalk({ source, audit, hostname, basePath }: WhisperWalkPr
                 )}
                 <p className="whisper-counter">{counterText(playback.index, track.length)}</p>
               </div>
-              <p className="status-line" role="status">
+              <p className="status-line" role="status" data-reserved="true">
                 {playback.finished ? `End of the walk: ${track.length} announcements${stops.length > 0 ? `, ${stops.length} on haunted elements` : ''}.` : ''}
               </p>
               <div className="whisper-controls" role="group" aria-label="Playback controls">

@@ -98,7 +98,7 @@ To turn it on (the workflow `.github/workflows/replay-pages.yml` never enables P
 2. Optional: under Settings > Secrets and variables > Actions > Variables, add `UNSEEN_LIVE_URL` with the live auditor's address.
 3. Push to `main` (or run the workflow by hand). The site appears at `https://priest099.github.io/unseen/`.
 
-Unknown paths load `404.html`, a copy of the app, so deep links such as `/unseen/sample/cursed-shop-index/daylight` work. GitHub Pages sends that page with status 404. Browsers show it normally, but some link checkers will report it.
+Deep links are real files (`sample/<id>/`, `keyboard/`, `whisper/`, `daylight/`, each an `index.html` copy), so they return 200; only unknown paths use `404.html`, which Pages sends with status 404.
 
 ## Refreshing the sample audits
 
