@@ -1065,3 +1065,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
   - **Removed tests:** only the raw-role and array-order properties the prompt said to replace.
   - **Suites:** typecheck is clean. Core **729**, integration 120, MCP 184, web 647, e2e 145, replay 25, VERIFY PASSED.
+
+## 2026-11-29 · Run 57 · started (teammate irumvag, own Kiro credits)
+- Branched from `kiro/run-56-real-speech` (PR #5).
