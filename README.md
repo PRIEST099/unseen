@@ -16,7 +16,7 @@ Accessibility checkers already exist. What they lack is a way to make developers
 | | |
 |---|---|
 | **Try it (replay edition, no install)** | https://priest099.github.io/unseen/ |
-| **Demo video (2:59)** | https://youtu.be/pJzn-iEXGjg |
+| **Demo video (2:59)** | https://youtu.be/eo66tzPamDY |
 | **Kiro Crew app** | [Night Shift](https://github.com/PRIEST099/night-shift): four Kiro agents that patrol a site overnight with THE UNSEEN |
 | **Category** | Costume Contest (haunting UI) |
 | **License** | [MIT](LICENSE) |

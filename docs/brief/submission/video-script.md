@@ -1,6 +1,6 @@
 # Demo video script (target 2:45, hard limit 3:00)
 
-> An earlier plan. The published video (https://youtu.be/pJzn-iEXGjg) was made from a later script with a plain-language narration.
+> An earlier plan. The published video (https://youtu.be/eo66tzPamDY) was made from a later script with a plain-language narration.
 
 **Rules that shape it:**
 - Show the real product working end to end.
