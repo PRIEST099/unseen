@@ -14,7 +14,7 @@ See the web through a screen reader's ears, then make Kiro exorcise it.
 Accessibility checkers have existed for years, and most of the web still fails them: in 2026, 95.9% of the top million home pages had detectable WCAG failures (WebAIM Million). The reason isn't a missing tool. Developers never *experience* the failure: a contrast ratio of 3.1 is a number, but a shop whose buttons all say "button" is a nightmare. We wanted to make that nightmare visible and audible, and then stop it at the source: in the agent that writes the UI.
 
 ## What it does
-- **Audits any URL** in a real, sandboxed Chromium: the accessibility tree, axe-core and a real Tab walk. Ten WCAG 2.2 failure types become ten hauntings (Nameless Spirit, The Fog, Cursed Loop…), each with the criterion, who it hurts, the offending HTML and a source-level fix.
+- **Audits any URL** in a real headless Chromium behind a per-audit guard proxy: the accessibility tree, axe-core and a real Tab walk. Ten WCAG 2.2 failure types become ten hauntings (Nameless Spirit, The Fog, Cursed Loop…), each with the criterion, who it hurts, the offending HTML and a source-level fix.
 - **Spirit Sight** draws the hauntings on the page. The **Keyboard walk** sends a ghost Tabbing through it, where it gets trapped in Cursed Loops. The **Whisper walk** plays what a screen reader announces. **Daylight** turns it all into a plain, exportable report.
 - **Inside Kiro**, through an MCP server and a Kiro Power, THE UNSEEN audits every UI Kiro writes. A ghost gate stops Kiro finishing a UI task while a critical haunting remains: Kiro fixes the source, re-audits and reports the score change.
 - **It audits itself:** our own UI must score zero hauntings on 12 routes, or the test suite fails.
