@@ -1037,4 +1037,4 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
     - the replay form's disabled input and button show dashed borders with a `not-allowed` cursor;
     - the severity key and the "What the markers mean" legend render.
 - **Minor, for later:** on mobile there is still about 100 px of empty space between "Open Spirit Sight" and "Audit another site". That is the status line's reserved height.
-- **Credits:** see the teammate's `/usage`; it can't be read headless.
+- **Credits:** 27.82 of the teammate's 4,000 `kiroween26` bonus credits were used. That is the full balance before run 56, and includes the stopped first send (about nothing). The credits expire in 32 days.
