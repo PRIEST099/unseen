@@ -17,7 +17,7 @@ Accessibility checkers have existed for years, and most of the web still fails t
 - **Audits any URL** in a real, sandboxed Chromium: the accessibility tree, axe-core and a real Tab walk. Ten WCAG 2.2 failure types become ten hauntings (Nameless Spirit, The Fog, Cursed Loop…), each with the criterion, who it hurts, the offending HTML and a source-level fix.
 - **Spirit Sight** draws the hauntings on the page. The **Keyboard walk** sends a ghost Tabbing through it, where it gets trapped in Cursed Loops. The **Whisper walk** plays what a screen reader announces. **Daylight** turns it all into a plain, exportable report.
 - **Inside Kiro**, through an MCP server and a Kiro Power, THE UNSEEN audits every UI Kiro writes. A ghost gate stops Kiro finishing a UI task while a critical haunting remains: Kiro fixes the source, re-audits and reports the score change.
-- **It audits itself:** our own UI must score zero hauntings on 8 routes, or the test suite fails.
+- **It audits itself:** our own UI must score zero hauntings on 12 routes, or the test suite fails.
 
 ## How we built it (the Kiro story)
 - **Steering first:**

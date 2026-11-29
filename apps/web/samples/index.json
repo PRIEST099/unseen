@@ -55,5 +55,24 @@
       "TheVeiled": 2
     },
     "thumbnailUrl": "/api/samples/cursed-shop-checkout/thumbnail.jpg"
+  },
+  {
+    "id": "kiro-dev",
+    "name": "kiro.dev (recorded 29 November 2026)",
+    "url": "https://kiro.dev/",
+    "score": 23,
+    "countsByType": {
+      "NamelessSpirit": 0,
+      "HollowPortrait": 0,
+      "TheFog": 0,
+      "LostSoul": 0,
+      "CursedLoop": 0,
+      "InvisibleWanderer": 3,
+      "WhisperingField": 0,
+      "SilentTongue": 0,
+      "ShatteredOrder": 0,
+      "TheVeiled": 1
+    },
+    "thumbnailUrl": "/api/samples/kiro-dev/thumbnail.jpg"
   }
 ]

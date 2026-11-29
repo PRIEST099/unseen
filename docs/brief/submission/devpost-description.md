@@ -1,11 +1,12 @@
 **THE UNSEEN lets web developers see and hear their site the way blind and keyboard-only users do.** Paste a URL and every accessibility failure becomes a ghost you can find, hear and fix. It also runs inside Kiro, so the agent that writes your UI cannot finish while a serious ghost is still on the page. It is for anyone who ships web pages, because most of the web still fails the people who use screen readers.
 
-## Try it in 3 steps
+## Try it in 4 steps
 1. Open the **replay edition** at https://priest099.github.io/unseen/ (no install, no sign-in) and click the **Cursed Shop — Checkout** sample.
 2. In **Spirit Sight**, open a **Nameless Spirit**: an icon-only button a screen reader announces only as "button". You get the WCAG criterion, who it hurts, the broken HTML and the fix.
-3. Switch to the **Keyboard walk** and press **Play**. The ghost gets trapped in the newsletter's **Cursed Loop**.
+3. Switch to the **Keyboard walk** and press **Play**. Within three Tab presses the ghost is caught between the newsletter's email field and its Subscribe button: a **Cursed Loop**.
+4. Go back and open the **kiro.dev** card: our real audit of Kiro's own homepage (see "What kiro.dev taught THE UNSEEN" below).
 
-The replay edition plays back real recorded audits, so pasting your own URL is turned off there. To audit any public URL, run the full app locally (see the README).
+The replay edition plays back real recorded audits (our haunted demo shop and kiro.dev), so pasting your own URL is turned off there. To audit any public URL, run the full app locally (see the README).
 
 ## Inspiration
 Imagine Sarah. She's blind and shops online with a screen reader. On most checkouts she hears "button, button" and can't tell which one pays. In 2026, **95.9% of the top million home pages** had detectable WCAG failures (WebAIM Million). The checkers have existed for years. The problem is that developers never *experience* the failure. A contrast ratio of 3.1 is just a number, but a checkout whose buttons all say "button" is a nightmare. We wanted to make that nightmare visible and audible, and then stop it at the source: inside the agent that writes the UI.
@@ -17,7 +18,7 @@ Imagine Sarah. She's blind and shops online with a screen reader. On most checko
 - **The Whisper walk** plays what a screen reader would announce, with captions.
 - **Daylight** drops the spooky look and gives a plain, exportable report with a scan record (the axe-core and Chromium versions, viewport and time), so anyone can re-run it.
 - **It works inside Kiro.** An MCP server (`audit_url`, `audit_html`, `explain_haunting`, `suggest_fix`) and a **Kiro Power** audit every UI Kiro writes. The Power's install-hooks step adds a **ghost gate** (a Stop hook) that blocks Kiro from ending a turn while a changed UI file has a critical haunting, and tells it to fix the source, re-audit and report the score change.
-- **It audits itself.** Our own UI has to score zero hauntings on 8 routes, or the end-to-end suite fails.
+- **It audits itself.** Our own UI has to score zero hauntings on 12 routes, or the end-to-end suite fails.
 - **A little mischief, never in the way.** On your first visit the screen is dark while ghosts roam around a candle, then the lights come on and they scatter to hide behind the page and inside the paintings. Your pointer is a lantern: wherever it goes, they duck away and peek back somewhere else. They are pure decoration (hidden from screen readers, never focusable, still under reduced motion), and a **Hide ghosts** button removes them.
 
 ## Night Shift: our Kiro Crew app
@@ -44,7 +45,7 @@ After those fixes, kiro.dev audits in about 36 seconds with 4 findings. **Two ar
 
 The other two findings are judgement calls, not failures. Two terminal inputs show focus only by their cursor starting to blink, and with reduced motion on, nothing shows focus.
 
-This is a snapshot, and the site may have changed since. Every verdict, with how it was checked, is in `docs/brief/KIRO_SESSION_LOG.md`.
+You can open this audit yourself: it is the **kiro.dev** card in the replay edition. This is a snapshot, and the site may have changed since. Every verdict, with how it was checked, is in `docs/brief/KIRO_SESSION_LOG.md`.
 
 ## How we built it with Kiro
 - **Steering first.**
@@ -77,7 +78,7 @@ This is a snapshot, and the site may have changed since. Every verdict, with how
 - Kiro catching and fixing its own inaccessible button through the ghost gate, in a real session.
 - Night Shift catching, fixing and checking a planted regression in an unattended run, with no human approving anything along the way.
 - Testing THE UNSEEN on Kiro's own site. It exposed our false positives, Kiro fixed our detectors, and the final report on kiro.dev is short and usable: 4 findings, 2 confirmed barriers, each with a small suggested fix.
-- **1,825 automated tests,** including end-to-end tests that make the app pass its own audit on 8 routes (core 715 unit + 120 real-browser, MCP 184 unit + 35 integration, web 620 unit + 132 end-to-end + 19 replay-edition).
+- **1,855 automated tests,** including end-to-end tests that make the app pass its own audit on 12 routes (core 715 unit + 120 real-browser, MCP 184 unit + 35 integration, web 633 unit + 143 end-to-end + 25 replay-edition).
 
 ## What we learned
 - Specs plus independent review beat vibe coding for anything with correctness rules. Vibe mode was fast for the haunted demo shop, but it needed three fix runs and a golden file.

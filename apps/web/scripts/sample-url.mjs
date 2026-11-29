@@ -1,7 +1,8 @@
-// The display URL recorded in a pre-audited Cursed Shop sample.
+// The display URL recorded in a pre-audited Cursed Shop sample (external samples such as kiro.dev
+// record the real URL they audited and do not use this).
 //
-// The samples are audited on a throwaway local server, so the URL stored with them must not be
-// that server's address, and it must never be a domain we do not own. By default it is the
+// The shop samples are audited on a throwaway local server, so the URL stored with them must not be
+// that server's address. By default it is the
 // relative path at which this app serves the shop (`/cursed-shop/<page>`). When PUBLIC_BASE_URL
 // is set at build time (for example https://unseen.example.org), it is prefixed to that path.
 

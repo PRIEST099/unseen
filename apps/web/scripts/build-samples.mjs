@@ -1,7 +1,11 @@
-// Generates the pre-audited Cursed Shop samples into apps/web/samples/.
-// Run after `npm run build -w @the-unseen/core`: npm run build-samples -w apps/web
-// On Windows set UNSEEN_CHROMIUM_CHANNEL=chromium. The recorded URL is the relative
-// `/cursed-shop/<page>` path this app serves, or PUBLIC_BASE_URL + that path when it is set.
+// Generates the pre-audited samples into apps/web/samples/: the Cursed Shop pages (audited on a local
+// server) and the external samples (audited like any user's URL, with the SSRF guard on).
+// Run after `npm run build -w @the-unseen/core`: npm run build-samples -w @the-unseen/web
+// On Windows set UNSEEN_CHROMIUM_CHANNEL=chromium.
+//   --only <id>  records just that sample and merges its entry into samples/index.json; every other
+//                entry and file stays as it was. An unknown id is an error that lists the known ids.
+// A shop sample records the relative `/cursed-shop/<page>` path this app serves, or PUBLIC_BASE_URL +
+// that path when it is set. An external sample records the real URL it audited.
 // UNSEEN_SAMPLES_OUT writes to another directory instead (for comparing a rebuild).
 import { createServer } from 'node:http'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -10,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { auditAndClassify, buildSpeechTrack, getPool } from '@the-unseen/core'
 import { sampleDisplayUrl } from './sample-url.mjs'
+import { externalSampleName, mergeIntoIndexFile, parseOnlyArg } from './sample-manifest.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const shopRoot = path.resolve(here, '../../cursed-shop')
@@ -23,6 +28,9 @@ const SAMPLES = [
   { id: 'cursed-shop-product', page: 'product.html', name: 'Cursed Shop \u2014 Product' },
   { id: 'cursed-shop-checkout', page: 'checkout.html', name: 'Cursed Shop \u2014 Checkout' },
 ]
+
+// Sites we do not control. Each is a dated snapshot, re-recorded only on purpose (see DEPLOY.md).
+const EXTERNAL_SAMPLES = [{ id: 'kiro-dev', url: 'https://kiro.dev/', site: 'kiro.dev' }]
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -68,10 +76,20 @@ function startShopServer() {
   })
 }
 
-async function buildSample({ id, page, name }, port) {
+// A shop page is audited on the throwaway local server, which is why it needs allowPrivate.
+async function buildShopSample({ id, page, name }, port) {
   const displayUrl = sampleDisplayUrl(page, publicBaseUrl)
   const classified = await auditAndClassify(`http://localhost:${port}/${page}`, { allowPrivate: true })
+  return writeSample({ id, name, displayUrl, classified })
+}
 
+// An external sample goes through the same path as a user's URL: no allowPrivate, so the SSRF guard applies.
+async function buildExternalSample({ id, url, site }) {
+  const classified = await auditAndClassify(url)
+  return writeSample({ id, name: externalSampleName(site, new Date()), displayUrl: url, classified })
+}
+
+async function writeSample({ id, name, displayUrl, classified }) {
   classified.raw.auditedUrl = displayUrl
   const speechTrack = buildSpeechTrack(classified.raw)
 
@@ -100,18 +118,41 @@ async function buildSample({ id, page, name }, port) {
   }
 }
 
-await mkdir(samplesDir, { recursive: true })
-const shop = await startShopServer()
-try {
+function logEntry(entry) {
+  console.log(`${entry.id}: score ${entry.score}`)
+  console.log(`  counts: ${JSON.stringify(entry.countsByType)}`)
+}
+
+async function recordAll(shopSamples, externalSamples) {
   const manifest = []
-  for (const sample of SAMPLES) {
-    const entry = await buildSample(sample, shop.port)
-    console.log(`${sample.id}: score ${entry.score}`)
-    manifest.push(entry)
+  if (shopSamples.length > 0) {
+    const shop = await startShopServer()
+    try {
+      for (const sample of shopSamples) manifest.push(await buildShopSample(sample, shop.port))
+    } finally {
+      await shop.close()
+    }
   }
-  await writeFile(path.join(samplesDir, 'index.json'), JSON.stringify(manifest, null, 2))
-  console.log(`Wrote ${manifest.length} samples to ${samplesDir}`)
+  for (const sample of externalSamples) manifest.push(await buildExternalSample(sample))
+  return manifest
+}
+
+const knownIds = [...SAMPLES, ...EXTERNAL_SAMPLES].map((sample) => sample.id)
+const only = parseOnlyArg(process.argv.slice(2), knownIds)
+const shopSamples = SAMPLES.filter((sample) => only === undefined || sample.id === only)
+const externalSamples = EXTERNAL_SAMPLES.filter((sample) => only === undefined || sample.id === only)
+
+await mkdir(samplesDir, { recursive: true })
+try {
+  const entries = await recordAll(shopSamples, externalSamples)
+  entries.forEach(logEntry)
+  if (only === undefined) {
+    await writeFile(path.join(samplesDir, 'index.json'), JSON.stringify(entries, null, 2))
+    console.log(`Wrote ${entries.length} samples to ${samplesDir}`)
+  } else {
+    const merged = await mergeIntoIndexFile(samplesDir, entries[0])
+    console.log(`Merged ${only} into ${samplesDir} (${merged.length} samples listed)`)
+  }
 } finally {
-  await shop.close()
   await getPool().close()
 }

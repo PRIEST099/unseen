@@ -15,7 +15,7 @@ test.describe('Landing view', () => {
     await expect(page.getByRole('main')).toBeVisible()
 
     const samples = page.locator('.sample-cards button')
-    await expect(samples).toHaveCount(3)
+    await expect(samples).toHaveCount(4)
 
     const skipLink = page.getByRole('link', { name: 'Skip to main content' })
     await expect(skipLink).not.toBeInViewport()
@@ -34,7 +34,7 @@ test.describe('Landing view', () => {
     await expect(page.getByLabel('Enter a URL to audit')).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Begin audit' })).toBeFocused()
-    for (let index = 0; index < 3; index += 1) {
+    for (let index = 0; index < 4; index += 1) {
       await page.keyboard.press('Tab')
       await expect(samples.nth(index)).toBeFocused()
     }
@@ -61,8 +61,8 @@ test.describe('Landing view', () => {
     const explanation = 'Haunting Score out of 100; higher means more accessibility barriers.'
     await expect(page.getByText(explanation)).toBeVisible()
     const samples = page.locator('.sample-cards button')
-    await expect(samples).toHaveCount(3)
-    for (let index = 0; index < 3; index += 1) {
+    await expect(samples).toHaveCount(4)
+    for (let index = 0; index < 4; index += 1) {
       const card = samples.nth(index)
       // Visible text such as "98 / 100 · heavily haunted"; the name keeps every visible word (label in name).
       await expect(card.locator('.sample-card-score')).toHaveText(/^Haunting Score \d{1,3} \/ 100 · \w/)

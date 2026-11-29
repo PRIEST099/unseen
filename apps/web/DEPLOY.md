@@ -75,7 +75,7 @@ Not verified here: no Render account was used to write this file.
 
 ## Replay edition on GitHub Pages
 
-The replay edition is the always-up fallback: the same React app as a fully static site, with the pre-recorded Cursed Shop audits, their screenshots, thumbnails and speech tracks bundled as files. Every view works (Spirit Sight, keyboard walk, whisper walk, Daylight, export, the haunting dialog and Takes Form). The URL form is disabled and a note says so. The page makes no request to `/api`; the replay e2e checks that.
+The replay edition is the always-up fallback: the same React app as a fully static site, with the pre-recorded Cursed Shop audits and a dated audit of kiro.dev, their screenshots, thumbnails and speech tracks bundled as files. Every view works (Spirit Sight, keyboard walk, whisper walk, Daylight, export, the haunting dialog and Takes Form). The URL form is disabled and a note says so. The page makes no request to `/api`; the replay e2e checks that.
 
 Build and look at it locally:
 
@@ -110,6 +110,16 @@ npm run build-samples -w @the-unseen/web    # on Windows set UNSEEN_CHROMIUM_CHA
 ```
 
 Commit the changed files. The audits record the tool versions they ran with, and the Daylight "Scan record" shows them.
+
+Without arguments the script records every sample: the three Cursed Shop pages (from a throwaway local server) and the external ones. To record a single sample and leave everything else alone, use `--only <id>`:
+
+```sh
+npm run build-samples -w @the-unseen/web -- --only kiro-dev
+```
+
+With `--only`, the script records just that sample and merges its entry into `samples/index.json`: an entry with the same id is replaced in place, a new id is appended, and every other entry and file stays as it was. An unknown id is an error that lists the known ids (`cursed-shop-index`, `cursed-shop-product`, `cursed-shop-checkout`, `kiro-dev`). The shop server is only started when a shop sample is recorded.
+
+The `kiro-dev` sample is a dated snapshot of https://kiro.dev/, a site we do not control. It is audited like any user's URL (the SSRF guard applies) and recorded with its real URL, and its name carries the recording date (`kiro.dev (recorded 29 November 2026)`). Its findings change when the site changes. Re-record it only on purpose, with `--only kiro-dev`. A run without `--only` records it too and replaces the snapshot; to refresh a single shop sample without touching it, pass that sample's id. The `--only kiro-dev` run never changes the three shop samples.
 
 # Egress controls
 

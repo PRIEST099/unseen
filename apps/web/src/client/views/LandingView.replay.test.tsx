@@ -62,7 +62,7 @@ describe('LandingView in the replay edition', () => {
     expect(button?.hasAttribute('disabled')).toBe(true)
     const note = container.querySelector('#replay-note')
     expect(note?.textContent).toBe(
-      'This is the replay edition: pre-recorded audits of our haunted demo shop. The live auditor runs at https://live.example.com/.',
+      'This is the replay edition: pre-recorded audits of our haunted demo shop and of kiro.dev. The live auditor runs at https://live.example.com/.',
     )
     expect(note?.querySelector('a')?.getAttribute('href')).toBe('https://live.example.com/')
     expect(input?.getAttribute('aria-describedby')).toBe('replay-note')
@@ -71,7 +71,7 @@ describe('LandingView in the replay edition', () => {
   it('leaves the second sentence out when the live URL is empty', async () => {
     await renderLanding('')
     const note = container.querySelector('#replay-note')
-    expect(note?.textContent).toBe('This is the replay edition: pre-recorded audits of our haunted demo shop.')
+    expect(note?.textContent).toBe('This is the replay edition: pre-recorded audits of our haunted demo shop and of kiro.dev.')
     expect(note?.querySelector('a')).toBeNull()
   })
 

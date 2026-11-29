@@ -963,3 +963,29 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   - web e2e: 132 passed;
   - replay e2e: 19 passed.
 - **Status:** uncommitted until the owner approves the push.
+
+## 2026-11-29: run 54, the kiro.dev audit in the replay edition; a second judge review
+
+- **Why:** the owner wants judges to be able to open the kiro.dev audit in the replay edition with no install, the same way they open the shop samples.
+- **Run 54** (`54-kiro-dev-replay-sample.md`), Kiro CLI with `unseen-builder`:
+  - `build-samples.mjs` gained an external-samples list (`kiro-dev`, `https://kiro.dev/`) and `--only <id>`, which records one sample and merges it into `index.json`. External samples go through the SSRF guard (no `allowPrivate`). The merge logic is a tested helper, `scripts/sample-manifest.mjs`.
+  - Kiro recorded kiro.dev live: score 23, 4 hauntings (The Veiled 1, Invisible Wanderer 3), the same result as the hand-checked audit of 28 November. The three shop samples are byte-for-byte unchanged.
+  - The replay notice now names kiro.dev. The landing grid shows 4 cards (1, 2 or 4 columns). The self-audit covers 12 routes, including the 4 kiro.dev views, all at zero hauntings.
+- **Claude Code's verification:**
+  - typecheck clean;
+  - unit: core 715, mcp 184, web 633;
+  - web e2e: 143 passed;
+  - `build:replay`: 4 samples; replay e2e: 25 passed;
+  - Cursed Shop verifier: `VERIFY PASSED`;
+  - a look in the browser at the local replay build: the kiro.dev card, Spirit Sight (score 23) and The Veiled dialog.
+
+  Core and MCP integration were not re-run, because core and mcp were not changed.
+- **Review of run 54** (a 3-lens workflow, each finding re-checked by a sceptic): one real, minor problem. A full sample refresh (no `--only`) that fails on kiro.dev leaves the shop files rewritten while `index.json` is old. Queued as section 10 of run 55. Two other findings were refuted:
+  - analytics IDs in `responseTimings`: these come from a throwaway profile and are the existing core field;
+  - the Docker line in `DEPLOY.md`: incomplete, not wrong.
+- **Second judge review (Claude Code, 3 persona judges plus a field scan):** 37, 35 and 38 out of 50. Claims that needed checking:
+  - **"95.9% is the 2024 WebAIM figure":** wrong. The 2026 WebAIM Million report says "95.9% of home pages had detected WCAG 2 failures", up from 94.8% in 2025.
+  - **The video's gate chip said "the gate then let it finish (exit 0)":** right, the chip was wrong. The run 46 entry above says the Stop hook did not run again after the forced turn, and the pass came from running the gate by hand. The chip now reads "gate re-run by hand: passed" (`unseen-video/src/beats/Act3.tsx`), effective from the next render.
+  - **UX findings from a judge who used the replay edition:** 15 of 18 confirmed in the code and 2 in part (file and line for each). The one not checked is a page that jumped on first click. Drafted as run 55 (`55-audit-view-ux-pass.md`, `apps/web` only) and run 56 (`56-real-speech-and-specific-fixes.md`: the Whisper walk speaks Chromium-internal roles such as `StaticText` and `InlineTextBox` and walks the tree breadth-first; fix examples ignore the element). Neither has been sent yet.
+- **Correction to earlier entries:** runs 50–53c each end "Status: uncommitted until the owner approves the push". They were committed and pushed later: runs 50–51d in `8e407a9` and `cd5ea81`, runs 52–53c in `75b8cfc`.
+- **Status:** run 54 is uncommitted until the owner approves the push. Pushing to `main` redeploys the replay edition.

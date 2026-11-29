@@ -41,12 +41,12 @@ test.describe('replay edition: landing', () => {
     await expect(page.getByLabel('Enter a URL to audit')).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Begin audit' })).toBeDisabled()
     await expect(page.locator('#replay-note')).toHaveText(
-      `This is the replay edition: pre-recorded audits of our haunted demo shop. The live auditor runs at ${LIVE_URL}.`,
+      `This is the replay edition: pre-recorded audits of our haunted demo shop and of kiro.dev. The live auditor runs at ${LIVE_URL}.`,
     )
     await expect(page.locator('#replay-note').getByRole('link', { name: LIVE_URL })).toHaveAttribute('href', LIVE_URL)
     // The note is the field's description for assistive technology.
     await expect(page.getByLabel('Enter a URL to audit')).toHaveAccessibleDescription(/This is the replay edition/)
-    await expect(page.locator('.sample-card')).toHaveCount(3)
+    await expect(page.locator('.sample-card')).toHaveCount(4)
     await expect(page.locator('.sample-card img').first()).toHaveJSProperty('complete', true)
   })
 
@@ -142,6 +142,40 @@ test.describe('replay edition: every view works, and nothing calls /api', () => 
   })
 })
 
+test.describe('replay edition: kiro.dev sample', () => {
+  const KIRO = `${BASE}/sample/kiro-dev`
+
+  test('the landing card names the site, and opens Spirit Sight with at least one haunting', async ({ page }) => {
+    const urls = trackRequests(page)
+    await page.goto(`${BASE}/`)
+    const card = page.locator('.sample-card', { hasText: 'kiro.dev' })
+    await expect(card).toHaveCount(1)
+    await expect(card.locator('.sample-card-name')).toHaveText(/^kiro\.dev \(recorded \d{1,2} [A-Z][a-z]+ \d{4}\)$/)
+    await expect(card.locator('img')).toHaveJSProperty('complete', true)
+    await card.click()
+    await expect(page).toHaveURL(new RegExp(`${KIRO}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spirit Sight: kiro.dev')
+    await expect(page.locator('img[alt="Audited page screenshot"]')).toHaveJSProperty('complete', true)
+    await page.getByRole('button', { name: 'Open Spirit Sight' }).click()
+    await expect(page.locator('.status-line')).toHaveText(/^Spirit Sight open: [1-9]\d* hauntings?, score \d+$/, { timeout: 10_000 })
+    noApiRequests(urls)
+  })
+
+  test('the Keyboard walk, Whisper walk and Daylight views open, and Daylight loads', async ({ page }) => {
+    await page.goto(`${KIRO}/keyboard`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keyboard Walk: kiro.dev')
+    await page.goto(`${KIRO}/whisper`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Whisper Walk: kiro.dev')
+    await page.goto(`${KIRO}/daylight`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Daylight report: kiro.dev')
+    const record = page.getByRole('region', { name: 'Scan record' })
+    await expect(record.locator('dd').nth(4)).toHaveText('https://kiro.dev/')
+    const markdown = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Export as Markdown' }).click()
+    expect((await markdown).suggestedFilename()).toMatch(/^unseen-audit-kiro\.dev-\d+\.md$/)
+  })
+})
+
 type AxNode = ClassifiedAudit['raw']['axNodes'][number]
 
 function h1Names(audit: ClassifiedAudit): string[] {
@@ -162,6 +196,10 @@ const AUDITED: Array<{ title: string; path: string; h1: string }> = [
   { title: 'Keyboard Walk', path: `${SAMPLE}/keyboard`, h1: `Keyboard Walk: ${HOSTNAME}` },
   { title: 'Daylight', path: `${SAMPLE}/daylight`, h1: `Daylight report: ${HOSTNAME}` },
   { title: '404', path: `${BASE}/nonexistent`, h1: 'Page not found' },
+  { title: 'kiro.dev Spirit Sight', path: `${BASE}/sample/kiro-dev`, h1: 'Spirit Sight: kiro.dev' },
+  { title: 'kiro.dev Keyboard Walk', path: `${BASE}/sample/kiro-dev/keyboard`, h1: 'Keyboard Walk: kiro.dev' },
+  { title: 'kiro.dev Whisper Walk', path: `${BASE}/sample/kiro-dev/whisper`, h1: 'Whisper Walk: kiro.dev' },
+  { title: 'kiro.dev Daylight', path: `${BASE}/sample/kiro-dev/daylight`, h1: 'Daylight report: kiro.dev' },
 ]
 
 test.describe('replay edition: self-audit', () => {

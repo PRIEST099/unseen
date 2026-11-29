@@ -41,6 +41,11 @@ const ROUTES: Route[] = [
   { title: 'Keyboard Walk', path: `${SAMPLE}/keyboard`, marker: { heading: `Keyboard Walk: ${HOSTNAME}` } },
   { title: 'Daylight', path: `${SAMPLE}/daylight`, marker: { heading: `Daylight report: ${HOSTNAME}` } },
   { title: '404', path: '/nonexistent', marker: { heading: 'Page not found' } },
+  // The recorded kiro.dev audit: a site we do not control, shown as its own hostname.
+  { title: 'kiro.dev Spirit Sight', path: '/sample/kiro-dev', marker: { heading: 'Spirit Sight: kiro.dev', buttons: ['Open Spirit Sight'] } },
+  { title: 'kiro.dev Keyboard Walk', path: '/sample/kiro-dev/keyboard', marker: { heading: 'Keyboard Walk: kiro.dev' } },
+  { title: 'kiro.dev Whisper Walk', path: '/sample/kiro-dev/whisper', marker: { heading: 'Whisper Walk: kiro.dev' } },
+  { title: 'kiro.dev Daylight', path: '/sample/kiro-dev/daylight', marker: { heading: 'Daylight report: kiro.dev' } },
   // Product states that need no stubbing: an expired job and a missing sample.
   { title: 'Audit not found', path: '/audit/expired-job', marker: { heading: 'Audit not found' } },
   { title: 'Sample not found', path: '/sample/no-such-sample', marker: { heading: 'Sample not found' } },

@@ -47,7 +47,7 @@ export const replayConfig: ReplayConfig = readReplayConfig({
 })
 
 /** The sentence shown in place of the URL form. The live auditor sentence is left out when no URL is set. */
-export const REPLAY_NOTICE = 'This is the replay edition: pre-recorded audits of our haunted demo shop.'
+export const REPLAY_NOTICE = 'This is the replay edition: pre-recorded audits of our haunted demo shop and of kiro.dev.'
 export const LIVE_AUDITOR_LEAD = 'The live auditor runs at'
 
 /** Where the replay build keeps the files that the API serves in the hosted app. */

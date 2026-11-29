@@ -26,7 +26,7 @@ Accessibility checkers already exist. What they lack is a way to make developers
 - **Keyboard walk:** watch a ghost Tab through the page, get stuck in Cursed Loops, and walk straight past Lost Souls.
 - **Whisper walk:** hear the page as a screen reader would announce it, with captions.
 - **Daylight:** the morning-after report, a plain parchment ledger of every finding, exportable.
-- **"Takes Form":** preview a fix and see the score rise. Nothing on the audited site is changed.
+- **"Takes Form":** preview a fix and watch the Haunting Score drop (lower is better; 0 means no hauntings found). Nothing on the audited site is changed.
 - **Ghosts on every page:** on your first visit the screen stays dark for a few seconds while ghosts roam around a candle. Then the lights come on and they scatter: behind the page, and into every gilt-framed painting, phones included. Your pointer (or your keyboard focus) is a lantern that sends them away, and they peek back somewhere else. They are decoration only (hidden from screen readers, never focusable), still under reduced motion, calm on the audit views, and the **Hide ghosts** button removes them.
 
 ### The ten hauntings
@@ -59,9 +59,10 @@ Contrast over images or gradients can't be measured honestly, so it is reported 
 ### Try it in 30 seconds
 1. Open the [replay edition](https://priest099.github.io/unseen/) and click the **Cursed Shop — Checkout** sample.
 2. In **Spirit Sight**, open a **Nameless Spirit**: the WCAG criterion, who it hurts, the broken HTML and the fix.
-3. Switch to the **Keyboard walk** and press **Play**. The ghost gets trapped in the newsletter's **Cursed Loop**.
+3. Switch to the **Keyboard walk** and press **Play**. Within three Tab presses the ghost is caught between the newsletter's email field and its Subscribe button: a **Cursed Loop**.
+4. Go back and open the **kiro.dev** card: our real audit of Kiro's own homepage, recorded on 29 November. Open **The Veiled** to see the first barrier described [below](#what-kirodev-taught-the-unseen).
 
-The replay edition plays back real recorded audits, so pasting your own URL is turned off there. To audit any public URL, [run it locally](#run-it-locally).
+The replay edition plays back real recorded audits (our haunted demo shop and kiro.dev), so pasting your own URL is turned off there. To audit any public URL, [run it locally](#run-it-locally).
 
 ### How we built it with Kiro
 We set the direction and made the key decisions: what to build, what to cut, the exceptions listed below, the visual direction and Night Shift's auto-approval. **Kiro wrote the product**, from steering, specs and hooks it also wrote. Claude Code was our planning and verification assistant: at our direction it drafted the product brief and each instruction to Kiro, ran the spec and code reviews in [`docs/brief/review-notes/`](docs/brief/review-notes/), and re-ran every test itself instead of trusting Kiro's own summary.
@@ -124,10 +125,10 @@ The audit also got faster. Click listeners now come from one browser query for t
 
 The other two findings are judgement calls, not failures. Two terminal inputs show focus only by their cursor starting to blink. With reduced motion on, the cursor stays solid and nothing shows focus.
 
-This is a snapshot, and the site may have changed since. Every verdict, with how it was checked, is in [`docs/brief/KIRO_SESSION_LOG.md`](docs/brief/KIRO_SESSION_LOG.md) (runs 52 to 53c).
+You can open this audit yourself: it is the **kiro.dev** card in the [replay edition](https://priest099.github.io/unseen/) (re-recorded on 29 November with the same result: score 23, 4 findings). This is a snapshot, and the site may have changed since. Every verdict, with how it was checked, is in [`docs/brief/KIRO_SESSION_LOG.md`](docs/brief/KIRO_SESSION_LOG.md) (runs 52 to 53c).
 
 ## The app audits itself
-THE UNSEEN's own UI is audited by THE UNSEEN on every test run. `apps/web/e2e/self-audit.spec.ts` runs the real engine against 8 routes and fails on any haunting, any unmapped axe violation, or anything needing a manual check.
+THE UNSEEN's own UI is audited by THE UNSEEN on every test run. `apps/web/e2e/self-audit.spec.ts` runs the real engine against 12 routes, including every view of the kiro.dev audit, and fails on any haunting, any unmapped axe violation, or anything needing a manual check.
 
 Test counts at submission:
 
@@ -135,8 +136,8 @@ Test counts at submission:
 |---|---|
 | `packages/core` | 715 unit, 120 real-browser (Playwright) |
 | `packages/mcp` | 184 unit, 35 integration |
-| `apps/web` | 620 unit, 132 end-to-end (8-route self-audit included), 19 replay-edition |
-| **Total** | **1,825** |
+| `apps/web` | 633 unit, 143 end-to-end (12-route self-audit included), 25 replay-edition |
+| **Total** | **1,855** |
 
 Typecheck is clean.
 
