@@ -105,6 +105,20 @@ export function isSnippetShortened(htmlSnippet: string): boolean {
   return htmlSnippet.endsWith('…')
 }
 
+/** Shown under the offending HTML when long SVG geometry values were replaced for display. */
+export const SVG_SHORTENED_NOTE = 'SVG path data shortened.'
+
+const LONG_GEOMETRY = /(\s(?:d|points)=)(["'])[^"']{25,}\2/g
+
+/**
+ * The snippet for the dialog: `d` and `points` attribute values longer than 24 characters become
+ * "…". The Kiro prompt keeps the full snippet.
+ */
+export function shortenSvgGeometry(htmlSnippet: string): { text: string; shortened: boolean } {
+  const text = htmlSnippet.replace(LONG_GEOMETRY, (_match, name: string, quote: string) => `${name}${quote}…${quote}`)
+  return { text, shortened: text !== htmlSnippet }
+}
+
 /** Code fences must outlast any run of backticks inside the content. */
 function fenceFor(content: string): string {
   const longest = (content.match(/`+/g) ?? []).reduce((max, run) => Math.max(max, run.length), 0)

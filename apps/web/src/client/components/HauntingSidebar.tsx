@@ -2,6 +2,7 @@ import type { ClassifiedAudit, Haunting } from '@the-unseen/core'
 import { useMemo, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { previewNoticeText, reserveCount } from '../utils/fix-preview'
+import { SeverityKey } from './SeverityKey'
 import { hauntingDisplayName, mostSevere, SEVERITY_COLORS } from '../utils/haunting-display'
 import { groupHauntings } from '../utils/haunting-groups'
 import { manualCheckLabel } from '../utils/manual-check'
@@ -205,7 +206,8 @@ export function HauntingSidebar({ audit, labels, onOpen, onActiveChange, preview
     })
 
   return (
-    <section className="spirit-sidebar" aria-labelledby="haunting-list">
+    // With no rows there is nothing focusable inside, so the sidebar must not become a scroll container.
+    <section className={rows.length === 0 ? 'spirit-sidebar is-static' : 'spirit-sidebar'} aria-labelledby="haunting-list">
       <h2 id="haunting-list" tabIndex={-1}>
         Hauntings
       </h2>
@@ -215,6 +217,8 @@ export function HauntingSidebar({ audit, labels, onOpen, onActiveChange, preview
       <div className={`score-bar ${tone}`} aria-hidden="true">
         <span style={{ width: `${Math.min(Math.max(audit.score, 0), 100)}%` }} />
       </div>
+      <p className="score-note">Lower is better. 0 means no hauntings found by automated checks.</p>
+      {rows.length > 0 ? <SeverityKey /> : null}
       {/* Only an audit with hauntings can be previewed; a clean audit never shows the slot. */}
       {rows.length > 0 ? <PreviewSlot total={rows.length} preview={preview} remaining={audit.hauntings.length} /> : null}
       {clean && preview === undefined ? (

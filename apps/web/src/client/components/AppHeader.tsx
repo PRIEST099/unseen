@@ -94,11 +94,12 @@ export function AppHeader(): ReactElement {
         ref={helpButton}
         type="button"
         className="button"
+        aria-label="Keyboard help"
         aria-haspopup="dialog"
         onClick={() => setHelpOpen(true)}
       >
         <KeyboardIcon />
-        Keyboard help
+        <span className="header-button-text">Keyboard help</span>
       </button>
       {helpOpen ? <KeyboardHelpDialog onClose={closeHelp} /> : null}
     </header>

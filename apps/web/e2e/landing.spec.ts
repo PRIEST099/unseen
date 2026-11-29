@@ -178,3 +178,14 @@ test.describe('Landing view', () => {
     await expect(page).toHaveTitle('Page not found – THE UNSEEN')
   })
 })
+
+test('the wordmark is not clipped at 375 px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/sample/cursed-shop-index')
+  const wordmark = page.getByRole('banner').getByRole('link', { name: 'THE UNSEEN' })
+  await expect(wordmark).toBeVisible()
+  const box = await wordmark.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box?.x ?? -1).toBeGreaterThanOrEqual(0)
+  await expect(page.getByRole('button', { name: 'Keyboard help' })).toBeVisible()
+})

@@ -1,5 +1,5 @@
 import type { ClassifiedAudit, Haunting, HauntingSeverity, HauntingType } from '@the-unseen/core'
-import { hauntingDisplayName, HAUNTING_TYPE_ORDER, mostSevere, SEVERITY_ORDER } from './haunting-display'
+import { hauntingDisplayName, HAUNTING_TYPE_ORDER, mostSevere, SEVERITY_MEANING, SEVERITY_ORDER } from './haunting-display'
 import { manualCheckLabel } from './manual-check'
 import { scanRecord } from './scan-record'
 import { groupByWCAG } from './wcag-groups'
@@ -10,9 +10,9 @@ export const HONESTY_CAVEAT =
   'This report lists what automated checks found. It is not a statement that the site meets or fails WCAG 2.2, and it is not a substitute for a manual review with real assistive technology.'
 
 const SEVERITY_LABELS: Record<HauntingSeverity, string> = {
-  Wraith: 'Wraith (critical)',
-  Restless: 'Restless (warnings)',
-  Banished: 'Banished (minor)',
+  Wraith: `Wraith (${SEVERITY_MEANING.Wraith})`,
+  Restless: `Restless (${SEVERITY_MEANING.Restless}s)`,
+  Banished: `Banished (${SEVERITY_MEANING.Banished})`,
 }
 
 function plural(count: number, noun: string): string {

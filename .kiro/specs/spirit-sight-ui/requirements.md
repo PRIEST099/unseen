@@ -209,13 +209,13 @@ Spirit Sight UI is the complete web application (`apps/web`) that makes accessib
 1. THE Whisper_Walk_View SHALL use the speech track from `buildSpeechTrack(audit.raw): SpeechLine[]` (exported by `@the-unseen/core`), which walks `axNodes` in AX tree order and returns `{ backendDOMNodeId, text, note?, box }` for each visible, non-ignored node
 2. THE Whisper_Walk SHALL set `pitch <= 0.8` and `rate <= 0.85` to produce a whisper effect; speed controls SHALL map to `rate = clamp(0.85 * speed, 0.4, 0.85)` so speeds above 1× shorten pauses instead of raising the rate
 3. THE Whisper_Walk SHALL provide play, pause, and step (next/previous) controls
-4. THE Whisper_Walk SHALL provide a speed control (0.5x, 0.75x, 1x) only, capped to enforce the rate limit
+4. THE Whisper_Walk SHALL provide a speed control (0.5x, 0.75x, 1x, 1.5x, 2x, 3x); the speech rate stays capped at 0.85 whatever the speed, and speeds above 1x shorten the pauses and the caption holds instead
 5. THE Whisper_Walk SHALL provide a voice selection dropdown populated from `window.speechSynthesis.getVoices()`
 6. WHEN an utterance is spoken, THE Whisper_Walk SHALL highlight the corresponding element on the screenshot
 7. THE Whisper_Walk SHALL display a live caption synchronized with utterances; the caption SHALL have `aria-live="off"` during audio playback and `"polite"` in captions-only or manual-step mode
 8. PRESSING Play in the Whisper walk SHALL be the user gesture and SHALL enable speech (setting `soundEnabled=true` if it was off); no alert SHALL block playback
 9. THE Whisper_Walk controls SHALL all have accessible labels
-10. THE Whisper_Walk SHALL provide a "Captions only" toggle that advances captions on a timer (max(1500 ms, 60 ms × characters)) with no audio
+10. THE Whisper_Walk SHALL provide a "Captions only" toggle that advances captions on a timer with no audio: the hold is max(1500 ms, 60 ms × characters) divided by max(speed, 1), never under 500 ms
 11. THE Whisper_Walk SHALL drive `currentIndex`, caption and highlight from app state when an utterance is queued, and advance on `onend`, `onerror`, or a timeout of 2× the estimated duration
 
 ### Requirement 15: Animate Keyboard Walk
@@ -460,7 +460,7 @@ Spirit Sight UI is the complete web application (`apps/web`) that makes accessib
 
 #### Acceptance Criteria
 
-1. EACH view SHALL declare exactly one primary action styled with `--color-ecto` background: Landing "Begin audit", Séance "Cancel" link, Spirit Sight "Open Spirit Sight" (before reveal), then a numbered step bar (1 Reveal, 2 Walk, 3 Listen, 4 Report) that is always visible
+1. EACH view SHALL declare exactly one primary action styled with `--color-ecto` background: Landing "Begin audit", Séance "Cancel" link, Spirit Sight "Open Spirit Sight" (before reveal), then a numbered step bar (1 Reveal, 2 Walk, 3 Listen, 4 Report) that is always visible; on Spirit Sight it is the first element of the view, under the skip link and above the toolbar, as on the other lenses
    - *Deviation (fix list item 25):* the Séance has no step bar. Its single primary action is the "Cancel" link (`button-primary`, to `/`) shown while the audit is queued or running, next to the polite stage line and the "Completed stages" list. On result views the numbered lens navigation (1 Spirit Sight, 2 Keyboard walk, 3 Whisper walk, 4 Daylight mode) plays the step-bar role.
 2. THE header wordmark SHALL link to `/`, and the Spirit Sight header SHALL have an "Audit another site" link
 3. WHEN zero hauntings are found, THE App SHALL display "No hauntings detected by automated checks" plus the coverage note, never the word "compliant", with the needs-manual-check list shown

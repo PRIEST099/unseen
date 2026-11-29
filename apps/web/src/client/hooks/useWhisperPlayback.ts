@@ -1,7 +1,7 @@
 import type { SpeechLine } from '@the-unseen/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { WHISPER_PITCH } from '../utils/whisper-speech'
-import { captionDelayMs, clampIndex, pauseBetweenMs, utteranceTimeoutMs, whisperRate } from '../utils/whisper-walk'
+import { captionHoldMs, clampIndex, pauseBetweenMs, utteranceTimeoutMs, whisperRate } from '../utils/whisper-walk'
 import type { WhisperSpeed } from '../utils/whisper-walk'
 
 type PlaybackOptions = {
@@ -21,6 +21,8 @@ export type WhisperPlayback = {
   pause: () => void
   stepForward: () => void
   stepBack: () => void
+  /** Moves the walk to a line (clamped), keeping the play state. */
+  jumpTo: (index: number) => void
 }
 
 /** Queues one whispered utterance; `onDone` runs when it ends or fails. */
@@ -76,7 +78,7 @@ export function useWhisperPlayback({ track, speed, captionsOnly, voice }: Playba
     }
 
     if (captionsOnly) {
-      timers.push(window.setTimeout(settle, captionDelayMs(line.text)))
+      timers.push(window.setTimeout(settle, captionHoldMs(line.text, speed)))
     } else {
       const rate = whisperRate(speed)
       utteranceRef.current = queueUtterance(line.text, rate, voice, settle)
@@ -114,5 +116,5 @@ export function useWhisperPlayback({ track, speed, captionsOnly, voice }: Playba
   const stepForward = useCallback((): void => stepTo(index + 1), [stepTo, index])
   const stepBack = useCallback((): void => stepTo(index - 1), [stepTo, index])
 
-  return { index, playing, finished, play, pause, stepForward, stepBack }
+  return { index, playing, finished, play, pause, stepForward, stepBack, jumpTo: stepTo }
 }

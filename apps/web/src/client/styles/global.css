@@ -101,9 +101,22 @@ p {
 .app-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-6);
+}
+
+/* Keyboard help is icon-only on narrow screens; its name stays in aria-label. */
+@media (max-width: 30rem) {
+  .header-button-text {
+    display: none;
+  }
+
+  .app-header .button {
+    min-width: 2.75rem;
+    padding: var(--space-2);
+  }
 }
 
 /* The wordmark links home (requirement 31.2). It is the only text in the header that is not a button. */
@@ -185,6 +198,7 @@ p {
 .button[aria-pressed='true'] {
   border-color: var(--color-ecto);
   color: var(--color-ecto);
+  box-shadow: inset 0 0 0 2px var(--color-ecto);
 }
 
 .button-primary {
@@ -202,6 +216,21 @@ p {
 
 .button-primary:hover {
   border-color: var(--color-bone);
+}
+
+/* A disabled control (the replay edition's form) reads as unavailable by colour, not opacity. [aria-disabled] is left alone. */
+.field input:disabled,
+.button:disabled,
+.button-primary:disabled {
+  border: 2px dashed var(--color-mist);
+  background-color: var(--color-velvet);
+  color: var(--color-mist);
+  cursor: not-allowed;
+}
+
+.button:disabled:hover,
+.button-primary:disabled:hover {
+  border-color: var(--color-mist);
 }
 
 .button-icon {

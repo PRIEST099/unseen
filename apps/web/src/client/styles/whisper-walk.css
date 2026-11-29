@@ -56,6 +56,11 @@
   color: var(--color-candle);
 }
 
+.whisper-haunting {
+  color: var(--color-ember);
+  font-weight: 600;
+}
+
 .whisper-counter {
   color: var(--color-mist);
 }
@@ -124,4 +129,9 @@
   fill-opacity: 0.25;
   stroke: var(--color-candle);
   stroke-width: 4;
+}
+
+.whisper-highlight.is-haunted .whisper-highlight-box {
+  fill: var(--color-ember);
+  stroke: var(--color-ember);
 }

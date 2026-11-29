@@ -18,6 +18,13 @@
   margin-bottom: var(--space-6);
 }
 
+/* The eye icon narrows the status line beside the toggle, so a long preview message can need a third line. */
+@media (max-width: 60rem) {
+  .spirit-toolbar .status-line {
+    min-height: 4.5rem;
+  }
+}
+
 .status-line {
   flex: 1 1 16rem;
   /* Room for two lines: longer preview messages wrap, and a growing status line would push the
@@ -68,6 +75,12 @@ a.button {
   border-radius: 0.25rem;
 }
 
+.spirit-sidebar.is-static {
+  position: static;
+  max-height: none;
+  overflow-y: visible;
+}
+
 @media (max-width: 60rem) {
   .spirit-sidebar {
     position: static;
@@ -89,6 +102,17 @@ a.button {
 .score {
   margin: 0 0 var(--space-2);
   font-size: var(--text-lg);
+}
+
+.score-note,
+.severity-key {
+  margin: 0 0 var(--space-3);
+  color: var(--color-mist);
+  font-size: var(--text-sm);
+}
+
+.severity-key span {
+  font-weight: 700;
 }
 
 .score-value {
@@ -327,12 +351,6 @@ a.button {
 
 .lens-nav a:hover {
   border-color: var(--color-ecto);
-}
-
-.sidebar-nav {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-mist);
 }
 
 .lens-bar {
@@ -889,4 +907,55 @@ a.button {
   .takes-form.takes-form {
     animation: takes-form-fade 100ms linear both !important;
   }
+}
+
+/* Marker tooltip: the label of the hovered or focused marker. Solid, readable on any screenshot. */
+.overlay-tip {
+  position: absolute;
+  z-index: 1000;
+  max-width: min(24rem, 100%);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-ecto);
+  border-radius: 0.25rem;
+  background-color: var(--color-ink);
+  color: var(--color-bone);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+/* Marker legend: collapsed by default, so opening it is the only thing that moves the page. */
+.overlay-legend {
+  margin-bottom: var(--space-4);
+}
+
+.overlay-legend summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--color-ecto);
+  font-weight: 700;
+}
+
+.legend-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.legend-swatch {
+  flex: none;
+  border: 1px solid var(--color-mist);
+  border-radius: 0.25rem;
+  background-color: var(--color-velvet-raised);
 }
