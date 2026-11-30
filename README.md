@@ -91,9 +91,9 @@ Every run is logged in [`docs/brief/KIRO_SESSION_LOG.md`](docs/brief/KIRO_SESSIO
 - In Kiro V3, **deny always wins**. A spec-writer agent with "allow specs, deny everything else" could write nothing.
 - **Kiro measured, then improved on our plan.** In run 53c we asked it to speed up one audit step, finding which elements respond to clicks, by querying the browser about elements in batches of 32. Kiro built that and timed it at 3.8 s against our 3 s target, because the browser answers those queries one at a time anyway. So it used one query for the whole page instead (12.1 s down to 0.6 s on its test page), and logged why it deviated. We checked: the output is identical on eight pages, including kiro.dev, GitHub and BBC News.
 
-### Code Kiro did not write
+### Code first written by Claude Code, then adopted by Kiro
 - Audit-engine tasks 5–16 were first written by Claude Code, at a teammate's request, while that teammate's Kiro account had no credits. Kiro then reviewed and adopted them (runs 19 and 22), and the result was re-checked with tests.
-- After Kiro finished the UI, we had Claude Code apply a 28-item review fix list and the "gothic séance manor" visual redesign (original AI-generated paintings and period fonts). Those commits are labelled `fix-pass (Claude Code)` and `redesign (Claude Code)`.
+- After Kiro finished the UI, we had Claude Code apply a 28-item review fix list and the "gothic séance manor" visual redesign (original AI-generated paintings and period fonts). Those commits are labelled `fix-pass (Claude Code)` and `redesign (Claude Code)`. Kiro then reviewed both and took ownership of them: in **run 59** it judged all 28 fix-list items, rewrote the ones it disagreed with (a snippet clipper that could split an emoji, a dialog that closed twice on Escape, an import cycle) and added tests; in **run 60** it reviewed the redesign against the design steering, removed dead code, rewrote `design-system.md` to match what ships, and added tests proving no UI text sits over a painting. Each run has an adoption table in `.kiro/specs/spirit-sight-ui/tasks.md`. The paintings and font files are assets and were kept.
 - A few small config edits by Claude Code, each logged in the run log.
 
 Everything else in `packages/`, `apps/`, `power/` and `.kiro/` is Kiro's. The planning and review files in `docs/brief/` (brief, prompts, review notes, verification probes) were written by Claude Code at our direction.
@@ -134,10 +134,10 @@ Test counts at submission:
 
 | Package | Tests |
 |---|---|
-| `packages/core` | 729 unit, 120 real-browser (Playwright) |
+| `packages/core` | 732 unit, 120 real-browser (Playwright) |
 | `packages/mcp` | 184 unit, 35 integration |
-| `apps/web` | 648 unit, 146 end-to-end (12-route self-audit included), 26 replay-edition |
-| **Total** | **1,888** |
+| `apps/web` | 663 unit, 158 end-to-end (12-route self-audit included), 26 replay-edition |
+| **Total** | **1,918** |
 
 Typecheck is clean.
 

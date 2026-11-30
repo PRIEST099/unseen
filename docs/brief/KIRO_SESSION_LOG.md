@@ -1141,3 +1141,32 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   | e2e | 146 |
   | Replay | 26 |
   | Shop | VERIFY PASSED |
+
+## 2026-12-01 · Run 60: Kiro adopts the manor redesign
+- **Instruction:** `prompts/60-kiro-adopts-manor-redesign.md`.
+- **Network drop:** the first send stopped on `NetworkUnreachableError` mid-rewrite. It was resumed with `kiro-cli chat --resume` and a "continue where you stopped" prompt, and finished.
+- **Kiro produced:**
+  - an unused font package, dead CSS and an overridden shadow removed;
+  - the `LensBanner` `sizes` hint corrected;
+  - `design-system.md` rewritten to describe what ships;
+  - the asset README made honest about image provenance. **The owner must confirm the image generator's terms allow publishing.**
+  - new tests: `LensBanner.test.tsx` (13) and `e2e/manor.spec.ts` (12, including a canary that proves the "no text over a painting" check catches a violation);
+  - an adoption table in the `spirit-sight-ui/tasks.md` Notes.
+
+  No test lines were removed.
+- **Claude Code verification (independent):**
+
+  | Suite | Result |
+  |---|---|
+  | Typecheck | Clean |
+  | Core unit | 732 |
+  | MCP unit | 184 |
+  | Web unit | **663** |
+  | Core integration | 120 |
+  | MCP integration | 35 |
+  | e2e | **158** |
+  | Replay | 26 |
+  | Shop | VERIFY PASSED |
+  | **Total** | **1,918** |
+
+- The README section "Code Kiro did not write" is now "Code first written by Claude Code, then adopted by Kiro". The historical commit labels are unchanged.

@@ -78,7 +78,7 @@ You can open this audit yourself: it is the **kiro.dev** card in the replay edit
 - Kiro catching and fixing its own inaccessible button through the ghost gate, in a real session.
 - Night Shift catching, fixing and checking a planted regression in an unattended run, with no human approving anything along the way.
 - Testing THE UNSEEN on Kiro's own site. It exposed our false positives, Kiro fixed our detectors, and the final report on kiro.dev is short and usable: 4 findings, 2 confirmed barriers, each with a small suggested fix.
-- **1,888 automated tests,** including end-to-end tests that make the app pass its own audit on 12 routes (core 729 unit + 120 real-browser, MCP 184 unit + 35 integration, web 648 unit + 146 end-to-end + 26 replay-edition).
+- **1,918 automated tests,** including end-to-end tests that make the app pass its own audit on 12 routes (core 732 unit + 120 real-browser, MCP 184 unit + 35 integration, web 663 unit + 158 end-to-end + 26 replay-edition).
 
 ## What we learned
 - Specs plus independent review beat vibe coding for anything with correctness rules. Vibe mode was fast for the haunted demo shop, but it needed three fix runs and a golden file.
@@ -96,6 +96,6 @@ We set the direction and made the key decisions: what to build, what to cut, the
 
 Code Kiro did not write is labelled in git and logged in `docs/brief/KIRO_SESSION_LOG.md`:
 - Audit-engine tasks 5–16 were written by Claude Code, at a teammate's request, while that teammate was out of Kiro credits. Kiro later reviewed and adopted them.
-- A final UI fix pass and a visual redesign were done by Claude Code at our request. A few small config edits by Claude Code are logged too.
+- A final UI fix pass and a visual redesign were done by Claude Code at our request. Kiro then reviewed both, rewrote what it disagreed with, added tests and adopted them (runs 59 and 60, with adoption tables in the spec). A few small config edits by Claude Code are logged too.
 
 The demo video was made with Remotion; its narration and screen-reader voices are text-to-speech (Kokoro), and Sarah is an illustration. The full log, failures included, is in the repo.
