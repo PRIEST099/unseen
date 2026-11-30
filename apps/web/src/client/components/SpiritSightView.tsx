@@ -391,7 +391,7 @@ export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProp
             Open Spirit Sight
           </button>
         ) : null}
-        <p className="status-line" role="status">
+        <p className="status-line" role="status" data-reserved={open || status !== '' ? 'true' : undefined}>
           {status}
         </p>
         {/* With no hauntings there is nothing to reveal, so the way to the next audit is the primary action. */}

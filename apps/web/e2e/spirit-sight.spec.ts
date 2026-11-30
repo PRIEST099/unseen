@@ -42,6 +42,23 @@ async function openSample(page: Page): Promise<void> {
   await expect(page.locator('canvas#spirit-sight')).toBeAttached()
 }
 
+test.describe('Spirit Sight on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+
+  test('leaves no empty gap under the toggle before any preview', async ({ page }) => {
+    await page.goto('/sample/cursed-shop-checkout')
+    const toggle = page.getByRole('button', { name: 'Open Spirit Sight' })
+    await expect(toggle).toBeVisible()
+    const next = page.getByRole('link', { name: 'Audit another site' })
+    const toggleBox = await toggle.boundingBox()
+    const nextBox = await next.boundingBox()
+    const gap = (nextBox?.y ?? 0) - ((toggleBox?.y ?? 0) + (toggleBox?.height ?? 0))
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThanOrEqual(32)
+    await expect(page.locator('.status-line')).toHaveAttribute('role', 'status')
+  })
+})
+
 test.describe('Spirit Sight', () => {
   test('starts clean, reveals overlays on activation, and opens a dialog from an overlay', async ({ page }) => {
     await openSample(page)

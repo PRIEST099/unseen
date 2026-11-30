@@ -42,6 +42,11 @@ const server = createServer(async (request, response) => {
     return
   }
   const relative = pathname.slice(base.length)
+  // Like Pages: a folder without its trailing slash is redirected to the slash form, which serves its index.html.
+  if (relative !== '' && !relative.endsWith('/') && path.extname(relative) === '' && (await readInside(`${relative}/index.html`)) !== undefined) {
+    response.writeHead(301, { Location: `${pathname}/` }).end()
+    return
+  }
   const file = await readInside(relative === '' || relative.endsWith('/') ? `${relative}index.html` : relative)
   if (file !== undefined) {
     response.writeHead(200, { 'Content-Type': file.type }).end(file.body)

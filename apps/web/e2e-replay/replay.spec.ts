@@ -55,6 +55,12 @@ test.describe('replay edition: landing', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Daylight report: ${HOSTNAME}`)
   })
 
+  test('a lens deep link is a real file: status 200', async ({ page }) => {
+    const response = await page.goto(`${BASE}/sample/cursed-shop-checkout/keyboard`)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Keyboard Walk')
+  })
+
   test('job routes do not exist: they show "Page not found"', async ({ page }) => {
     const urls = trackRequests(page)
     for (const path of [`${BASE}/seance/abc`, `${BASE}/audit/abc`]) {

@@ -32,25 +32,20 @@ Read, in this order:
 - The Cursed Shop ("Hollow & Vine"), with 97 golden hauntings checked by `apps/cursed-shop/verify.mjs`.
 - The app audits itself: zero hauntings on 12 routes, or the end-to-end suite fails.
 - The replay edition has four recorded samples: three Cursed Shop pages and a real audit of **kiro.dev** (score 23, 4 findings, 2 confirmed barriers).
-- **1,855 automated tests**: core 715 unit + 120 real-browser, MCP 184 unit + 35 integration, web 633 unit + 143 end-to-end + 25 replay.
+- **1,888 automated tests** (after runs 55–57): core 729 unit + 120 real-browser, MCP 184 unit + 35 integration, web 648 unit + 146 end-to-end + 26 replay.
 - Night Shift: a real unattended run fixed a planted icon-only "Buy now" button (25 November).
 
-**Drafted, not yet sent to Kiro** (from a simulated-judge review on 29 November):
-- `docs/brief/prompts/55-audit-view-ux-pass.md` covers:
-  - the view switcher hidden at the bottom of Spirit Sight;
-  - severity words that are never explained on screen;
-  - markers with no visible names;
-  - a slimmer banner and the logo clipped at 375 px;
-  - styling for disabled controls;
-  - Whisper walk speeds and "next haunting" buttons;
-  - making the sample refresh atomic.
-
-  It is lower risk; send it first.
-- `docs/brief/prompts/56-real-speech-and-specific-fixes.md` covers:
-  - the Whisper walk speaking raw Chromium role names ("StaticText", "InlineTextBox"), repeating text and reading out of order;
-  - fix examples that are generic rather than built from the real element.
-
-  It also touches the steering file and re-classifies the recorded samples without re-auditing, so review the result carefully.
+**Runs 55–57 are done** (30 November, sent by teammate irumvag with their own Kiro credits; each was verified independently and logged). They are **stacked PRs: merge #4 (run 55), then #5 (run 56), then #6 (run 57)** with merge commits. Merging `main` republishes the replay edition.
+- **Run 55, PR #4:**
+  - the lens bar sits on top;
+  - severity key and marker legend;
+  - slimmer banner and the mobile header;
+  - the disabled replay form looks disabled;
+  - Whisper walk speeds and Next/Previous haunting buttons;
+  - an atomic sample refresh.
+- **Run 56, PR #5:** the Whisper walk speaks like a screen reader (depth-first, no Chromium role names; kiro.dev went from 1,272 to 531 lines), and fix snippets are built from the real element.
+- **Run 57, PR #6:** replay deep links return HTTP 200 (link previews work), and the empty gap under "Open Spirit Sight" on mobile is gone. It also updates the README and Devpost counts below.
+- **On macOS** the headless command needs `--trust-tools=read,write,shell,run_command,@playwright` (the agent's deny rules still apply).
 
 **Known weak spots that judges noticed:** the Kiro moments in the video are motion-graphic replays of logs, not screen recordings; and how much was written by Claude Code rather than Kiro (all of it is disclosed).
 
@@ -75,8 +70,8 @@ npm install
 npx playwright install chromium          # on Windows, if the headless shell fails: --no-shell and set UNSEEN_CHROMIUM_CHANNEL=chromium
 npm run build
 npm test                                  # all workspaces
-npm run e2e -w @the-unseen/web            # 143 end-to-end tests, about 7 minutes
-npm run build:replay -w @the-unseen/web && npm run e2e:replay -w @the-unseen/web   # 25 replay tests
+npm run e2e -w @the-unseen/web            # 146 end-to-end tests, about 8 minutes
+npm run build:replay -w @the-unseen/web && npm run e2e:replay -w @the-unseen/web   # 26 replay tests
 node apps/cursed-shop/verify.mjs          # must print VERIFY PASSED
 ```
 - **Kiro CLI:** install it from kiro.dev, then `kiro-cli login`. Check credits with `/usage` in an interactive `kiro-cli chat` (it can't be read headless).

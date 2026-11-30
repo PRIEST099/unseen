@@ -1065,3 +1065,50 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
   - **Removed tests:** only the raw-role and array-order properties the prompt said to replace.
   - **Suites:** typecheck is clean. Core **729**, integration 120, MCP 184, web 647, e2e 145, replay 25, VERIFY PASSED.
+
+## 2026-11-29 · Run 57 · started (teammate irumvag, own Kiro credits)
+- Branched from `kiro/run-56-real-speech` (PR #5).
+
+## 2026-11-29 · Run 57: deep links and mobile gap (teammate irumvag, own Kiro credits)
+- **Instruction:** `docs/brief/prompts/57-deep-links-and-mobile-gap.md`, written by the teammate's Claude Code session from its judge review.
+- **Command:** the run 55 command, with this prompt.
+- **Kiro produced:**
+  - `assembleReplay` writes `sample/<id>/{,keyboard/,whisper/,daylight/}index.html` copies; `404.html` is kept.
+  - `serve-replay.mjs` redirects a folder URL without a trailing slash to its slash form, as Pages does.
+  - The status line reserves space only while Spirit Sight is open or has text. The layout now shifts once, when the user opens Spirit Sight, which is an expected shift.
+  - New tests: a unit test for `assembleReplay`, a replay e2e check for status 200, and an e2e check that the gap on mobile is at most 32 px.
+- **Claude Code verification (independent):**
+  - no existing test line was removed;
+  - typecheck is clean;
+  - core 729, MCP 184, web **648**, e2e **146**, replay **26**;
+  - VERIFY PASSED;
+  - `dist-replay/sample/<id>/` holds `index.html`, `keyboard/`, `whisper/` and `daylight/` for all 4 samples.
+- **Totals after runs 55–57:**
+
+  | Suite | Tests |
+  |---|---|
+  | Core unit | 729 |
+  | Core real-browser | 120 |
+  | MCP unit | 184 |
+  | MCP integration | 35 (not re-run here) |
+  | Web unit | 648 |
+  | Web e2e | 146 |
+  | Replay | 26 |
+  | **Total** | **1,888** |
+
+  Update the README and Devpost counts once #4–#6 are merged.
+
+## 2026-11-30 · Credits for runs 56–57
+- The teammate's `/usage` shows 42.43 of 4,000 `kiroween26` bonus credits used, up from 27.82 after run 55. So runs 56 and 57 together used **14.61 credits**, and runs 55–57 used 42.43 in all.
+
+## 2026-11-30 · Run 58 · started (teammate irumvag)
+- The teammate's re-check of the suites run 56 never ran found MCP integration at **34/35**. The checkout summary snapshot failed because only its `fix:` lines carry run 56's new text. Run 58 updates that snapshot under a strict condition and adds the missing spec note.
+
+## 2026-11-30 · Run 58: run 56 follow-ups
+- **Kiro produced:**
+  - The MCP checkout summary snapshot is updated. Only the 5 `fix:` lines changed (2 Whispering Field, 3 Nameless Spirit) to run 56's new text.
+  - A dated note in `haunting-classifier/tasks.md` about the `classify` export.
+- **Claude Code verification:**
+  - no non-`fix:` line changed in the snapshot;
+  - MCP integration **35/35** (it was 34/35);
+  - the skip-link e2e tests that Kiro saw flake once in run 56 pass **15/15** in 5 repeats.

@@ -58,3 +58,4 @@ If credits arrive after about Nov 27, cut in this order:
 1. Night Shift
 2. The ambient drone and fog shader (use a CSS fog)
 3. Shattered Order and Silent Tongue visuals (keep the detection)
+| 58 | `58-run-56-followups.md` (stale MCP snapshot after run 56; spec note for the `classify` export) | auto | ≤5 | MCP integration 35/35; diff only in `fix:` lines |
