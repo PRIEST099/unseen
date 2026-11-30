@@ -97,11 +97,10 @@ export function hasSnippet(htmlSnippet: string): boolean {
 }
 
 /**
- * Whether core shortened the snippet: it ends with the ellipsis core appends when it slices, or
- * it reaches the length limit (older audits were sliced without an ellipsis).
+ * Whether core shortened the snippet: core appends "…" when it slices. A complete element of exactly
+ * 300 characters is not shortened, so the length alone proves nothing.
  */
 export function isSnippetShortened(htmlSnippet: string): boolean {
-  // Core marks a shortened snippet with a trailing '…'; a complete element of exactly 300 characters is not shortened.
   return htmlSnippet.endsWith('…')
 }
 

@@ -58,9 +58,8 @@ export function exorcisedMessage(displayName: string, remaining: number, score: 
 
 /** The polite status text once Spirit Sight is open. During a preview it says so, next to the audited score. */
 export function spiritSightOpenMessage(count: number, score: number, preview?: { auditedScore: number }): string {
-  if (preview === undefined) return `Spirit Sight open: ${count} hauntings, score ${score}`
-  // The audited form keeps the spec's wording ("N hauntings"); the preview form agrees in number
-  // with the exorcised message, which says "1 haunting left".
+  if (preview === undefined) return `Spirit Sight open: ${hauntingCount(count)}, score ${score}`
+  // Both forms agree in number with the exorcised message, which says "1 haunting left".
   return `Spirit Sight open (preview): ${hauntingCount(count)}, preview score ${score}, audited score ${preview.auditedScore}`
 }
 

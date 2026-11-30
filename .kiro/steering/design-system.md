@@ -37,6 +37,31 @@ Every token pair used for text-on-background must meet WCAG 1.4.3 (4.5:1 for nor
 
 A CI test must compute the contrast ratio for each pair and fail if any pair falls below the threshold. The contrast ratio formula is the WCAG 2.x relative luminance formula, which is also property-tested in `packages/core`.
 
+### The manor theme (gothic séance manor)
+
+The look of `apps/web` is a candle-lit Victorian manor: damask walls, velvet panels, carved gilt frames and paintings of the house. These tokens extend the six above. All live in `tokens.css`; components never use a hex value.
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--color-velvet` | `#15101B` | Content panel (`.view`) |
+| `--color-velvet-raised` | `#1D1626` | Cards, sidebars, table headers |
+| `--color-velvet-deep` | `#0E0A12` | Plaque, dialogs |
+| `--color-gilt` | `#C9A45C` | Decorative borders |
+| `--color-gilt-dim` | gilt at 40% | Hairlines and panel edges |
+| `--color-void` | `#000000` | Inside a picture frame; shadows panels cast |
+| `--color-ghost-*` | see `tokens.css` | The ghosts in the margins (decoration only) |
+
+**Solid panels only (binding).** Text sits only on a solid-colour panel (ink, velvet, velvet-raised, velvet-deep, or the parchment of Daylight). Never put text over a photograph, a gradient or the damask. Reason: axe and our own Fog check cannot measure contrast over images, and `hauntings.md` (The Fog, uncertain backgrounds) rightly refuses to guess, so such text would fail the self-audit. Consequences:
+
+- Paintings are `<img alt="">` in a `.painting` frame, in normal flow beside or above a panel. They carry no text.
+- A panel may overlap a painting (the landing plaque), but no text may sit in the overlapped area.
+- The gilt frame is a CSS `border-image` shared by `.painting` and `.stage-frame` (audited screenshots). `--frame-width` is its only knob.
+- Gilt (`--color-gilt*`) is for borders and rules, never for text. Decorative text such as the wordmark uses `--color-candle`.
+- The damask lives on `<body>` outside the content column only.
+- Every painting is an original image listed in `assets/manor/README.md` with its source.
+
+**Daylight is parchment.** `.view-daylight` re-values the same token names as dark ink on parchment (the morning after). Each text colour must keep at least 4.5:1 on every parchment panel.
+
 Do not use any colour combination not in this table for text. For decorative/non-text elements, contrast rules do not apply, but prefer to stay on-token anyway.
 
 ---
@@ -48,9 +73,13 @@ Do not use any colour combination not in this table for text. For decorative/non
 | Role | Font | Why |
 |------|------|-----|
 | **All UI text, body, labels, inputs, buttons** | **Atkinson Hyperlegible** | Designed by the Braille Institute specifically for low-vision readability. This choice is intentional and meaningful for the product. |
-| **Display headings only** (`<h1>`, `<h2>`, hero text) | **Cormorant Garamond** (or **IM Fell English SC** as fallback) | Restrained display serif for the Victorian séance aesthetic. Used sparingly. |
+| **Headings** (`<h1>`, `<h2>`, sample-card names) | **Cinzel** 600 (`--font-heading`) | Roman inscriptional capitals for the Victorian séance manor. |
+| **Wordmark and landing title only** | **Cinzel Decorative** 700 (`--font-title`) | The one decorative face; never used for running text. |
+| **Flavour lines, footer** (`.flavor`, `.tagline`, `.app-footer`) | **IM Fell English** 400 italic (`--font-flavor`) | The house speaking. Decorative copy, never the only place an instruction appears. |
 
-Self-host both fonts via `@fontsource` packages only. Never load Google Fonts (no third-party font requests from the auditor). Never swap or substitute them without updating this file.
+Cormorant Garamond was the original display face. The manor redesign replaced it (run 60); it is no longer installed.
+
+Self-host every font via `@fontsource` packages only. Never load Google Fonts (no third-party font requests from the auditor). Never swap or substitute them without updating this file.
 
 ### Type scale (rem-based, `1rem = 16px`)
 
@@ -62,8 +91,8 @@ Self-host both fonts via `@fontsource` packages only. Never load Google Fonts (n
 | `--text-lg` | 1.125rem | 400 | Lead paragraph |
 | `--text-xl` | 1.25rem | 600 | Section labels |
 | `--text-2xl` | 1.5rem | 700 | Card headings (`<h3>`, `<h4>`) |
-| `--text-3xl` | 2rem | 700 | Page headings (`<h2>`) — Atkinson |
-| `--text-display` | 3rem+ | 400 | Hero / `<h1>` — Cormorant Garamond |
+| `--text-3xl` | 2rem | 600 | Section headings (`<h2>`) — Cinzel |
+| `--text-display` | 3rem | 600 | `<h1>` — Cinzel (the landing title is Cinzel Decorative, `clamp()` up to 4.75rem) |
 
 Minimum body text size: 1rem (16px). Never set text below 0.75rem (12px).
 
@@ -96,6 +125,13 @@ Minimum body text size: 1rem (16px). Never set text below 0.75rem (12px).
 | "Takes form" (fix celebration) | 600ms | `cubic-bezier(0.34, 1.56, 0.64, 1)` | On exorcism |
 | Tab ghost movement | 300ms per step | `ease-in-out` | Keyboard walk |
 | Focus ring | instant | — | `:focus-visible` |
+| Manor painting drift (landing) | `--motion-drift` 40s | `ease-in-out`, infinite alternate | Passive ambient |
+| Candle glow on the hero painting | `--motion-glow` 3.2s | `ease-in-out`, infinite alternate | Passive ambient |
+| Landing candle flame | `--motion-flicker` 2.4s | `ease-in-out`, infinite | Passive ambient |
+| Séance crystal ball | `--motion-breathe` 3.6s | `ease-in-out`, infinite alternate | Passive ambient |
+| Sample card hover | `--motion-hover` 160ms | `ease` | Pointer hover |
+
+The five manor durations are tokens in `tokens.css`; add a new one there, never inline. The audit views (Spirit Sight, Keyboard walk, Whisper walk, Daylight) have no endless animation in their paintings: they settle completely.
 
 WebGL/canvas noise fog runs only on the **screenshot canvas layer** (`<canvas id="spirit-sight">`). It must never be applied to any app UI element.
 
@@ -105,6 +141,7 @@ When `prefers-reduced-motion` is set, **all animations must be disabled or repla
 
 - The Spirit Sight fog wave: instant toggle (no wave).
 - Ghost drift: static position, no animation.
+- Manor ambient motion (painting drift, candle glow and flame, crystal ball, card hover lift): none.
 - "Takes form": a simple opacity fade (100ms).
 - Tab ghost movement: instant jump, no transition.
 - WebGL fog on the screenshot canvas: disable entirely; use a static desaturation CSS filter instead.

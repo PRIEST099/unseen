@@ -200,6 +200,18 @@ Spirit Sight UI is the complete web application (`apps/web`) that makes accessib
 8. ACCEPTANCE TEST: Overlays SHALL be absent from the DOM before activation and present after it
 9. NO `aria-hidden` subtree SHALL contain text nodes or focusable elements
 
+### Requirement 13: Deploy as Docker Container
+
+**User Story:** As a platform operator, I want a deployable Docker image, so that I can run the app on Fly.io, Render, or Railway.
+
+#### Acceptance Criteria
+
+1. THE Dockerfile SHALL be delivered by `docs/brief/prompts/16-deploy.md` (out of scope for this spec)
+2. THE Base image SHALL be `mcr.microsoft.com/playwright:v1.65.1-noble` (the tag MUST match `packages/core`'s exact playwright version in `package.json`)
+3. THE `apps/web/package.json` SHALL provide scripts: `"build": "vite build && tsc -p tsconfig.server.json"` (outputs `dist/client/` and `dist/server/`) and `"start": "node dist/server/index.js"`
+4. THE Server SHALL use `fileURLToPath(new URL('../client', import.meta.url))` for the static root path (resolves `dist/server/` → `dist/client/`)
+5. THE Health route SHALL be `GET /api/health` returning `200 { "status": "ok" }`
+
 ### Requirement 14: Implement Whisper Walk with Web Speech
 
 **User Story:** As a user, I want to hear what a screen reader would announce, so that I understand the assistive technology experience.
@@ -364,18 +376,6 @@ Spirit Sight UI is the complete web application (`apps/web`) that makes accessib
 4. THE Dialog SHALL be closable via Escape key
 5. THE Dialog SHALL have a visible close button with accessible label "Close dialog"
 6. THE Dialog SHALL announce its title to screen readers via `aria-labelledby`
-
-### Requirement 13: Deploy as Docker Container
-
-**User Story:** As a platform operator, I want a deployable Docker image, so that I can run the app on Fly.io, Render, or Railway.
-
-#### Acceptance Criteria
-
-1. THE Dockerfile SHALL be delivered by `docs/brief/prompts/16-deploy.md` (out of scope for this spec)
-2. THE Base image SHALL be `mcr.microsoft.com/playwright:v1.65.1-noble` (the tag MUST match `packages/core`'s exact playwright version in `package.json`)
-3. THE `apps/web/package.json` SHALL provide scripts: `"build": "vite build && tsc -p tsconfig.server.json"` (outputs `dist/client/` and `dist/server/`) and `"start": "node dist/server/index.js"`
-4. THE Server SHALL use `fileURLToPath(new URL('../client', import.meta.url))` for the static root path (resolves `dist/server/` → `dist/client/`)
-5. THE Health route SHALL be `GET /api/health` returning `200 { "status": "ok" }`
 
 ### Requirement 25: Provide Environment Configuration
 

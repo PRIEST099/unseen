@@ -1,6 +1,5 @@
 import '@fontsource/atkinson-hyperlegible/400.css'
 import '@fontsource/atkinson-hyperlegible/700.css'
-import '@fontsource/cormorant-garamond/400.css'
 import '@fontsource/cinzel/600.css'
 import '@fontsource/cinzel/700.css'
 import '@fontsource/cinzel-decorative/700.css'

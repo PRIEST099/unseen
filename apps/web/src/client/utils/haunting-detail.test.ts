@@ -127,7 +127,7 @@ describe('snippet helpers', () => {
     expect(hasSnippet('<button>')).toBe(true)
   })
 
-  it('reports a snippet as shortened when it ends with an ellipsis or reaches the limit', () => {
+  it('reports a snippet as shortened only when it ends with the ellipsis, whatever its length', () => {
     expect(isSnippetShortened('<button class="x">')).toBe(false)
     expect(isSnippetShortened('<body class="a…')).toBe(true)
     expect(isSnippetShortened('x'.repeat(SNIPPET_LIMIT - 1))).toBe(false)

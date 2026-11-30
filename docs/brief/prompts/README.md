@@ -59,3 +59,6 @@ If credits arrive after about Nov 27, cut in this order:
 2. The ambient drone and fog shader (use a CSS fog)
 3. Shattered Order and Silent Tongue visuals (keep the detection)
 | 58 | `58-run-56-followups.md` (stale MCP snapshot after run 56; spec note for the `classify` export) | auto | ≤5 | MCP integration 35/35; diff only in `fix:` lines |
+| 59 | `59-kiro-adopts-ui-fix-pass.md` (Kiro reviews, rewrites and adopts the Claude Code fix pass) | auto | 20–40 | All suites green; 28-row adoption table in the spirit-sight-ui Notes |
+| 60 | `60-kiro-adopts-manor-redesign.md` (Kiro reviews, rewrites and adopts the Claude Code redesign) | auto | 20–40 | All suites green; steering matches what ships; adoption table |
+| 59b | `59b-typecheck-fix.md` (run 59 over-claimed a clean typecheck: `isWellFormed` in a test) | auto | ≤5 | Root `npm run typecheck` clean |

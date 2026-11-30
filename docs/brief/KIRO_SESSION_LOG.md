@@ -1112,3 +1112,76 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   - no non-`fix:` line changed in the snapshot;
   - MCP integration **35/35** (it was 34/35);
   - the skip-link e2e tests that Kiro saw flake once in run 56 pass **15/15** in 5 repeats.
+
+## 2026-11-30 · Runs 59–60 · started (teammate irumvag)
+- The team decided Kiro should take genuine ownership of the remaining Claude Code-written UI: the fix pass and the manor redesign. Kiro reviews it, rewrites where it disagrees and adopts the rest, as it did for tasks 5–16 in runs 19 and 22. The historical `fix-pass (Claude Code)` and `redesign (Claude Code)` commit labels stay as they are: they are an accurate record, and `main` is never rewritten.
+
+## 2026-12-01 · Runs 59 and 59b: Kiro adopts the UI fix pass
+- **Instruction:** `prompts/59-kiro-adopts-ui-fix-pass.md`.
+- **Kiro produced:** reviewed all 28 items and recorded a 28-row adoption table in the `spirit-sight-ui/tasks.md` Notes. It rewrote where it disagreed:
+  - `clipSnippet` could cut a surrogate pair; now fixed, with unit and property tests;
+  - the detail dialog closed twice on Escape;
+  - "1 hauntings" is now singular;
+  - the `soundEnabled` alias is removed;
+  - the `audit-source`/`seance` import cycle is broken;
+  - spec traceability is fixed (Req 13.2 and the 16.x criteria).
+
+  The removed test lines all belong to the deleted alias, a moved import, or a test name that described a check the code doesn't make.
+- **Over-claim caught:** Kiro reported "typecheck: clean". The root `npm run typecheck` failed, because the new test used ES2024 `String.isWellFormed`. **Run 59b** (`prompts/59b-typecheck-fix.md`) replaced it with a lone-surrogate helper plus a test for the helper, with no `lib` change.
+- **Claude Code verification (independent):**
+
+  | Suite | Result |
+  |---|---|
+  | Typecheck | Clean |
+  | Core unit | **732** |
+  | MCP unit | 184 |
+  | Web unit | **650** |
+  | Core integration | 120 |
+  | MCP integration | 35 |
+  | e2e | 146 |
+  | Replay | 26 |
+  | Shop | VERIFY PASSED |
+
+## 2026-12-01 · Run 60: Kiro adopts the manor redesign
+- **Instruction:** `prompts/60-kiro-adopts-manor-redesign.md`.
+- **Network drop:** the first send stopped on `NetworkUnreachableError` mid-rewrite. It was resumed with `kiro-cli chat --resume` and a "continue where you stopped" prompt, and finished.
+- **Kiro produced:**
+  - an unused font package, dead CSS and an overridden shadow removed;
+  - the `LensBanner` `sizes` hint corrected;
+  - `design-system.md` rewritten to describe what ships;
+  - the asset README made honest about image provenance. **The owner must confirm the image generator's terms allow publishing.**
+  - new tests: `LensBanner.test.tsx` (13) and `e2e/manor.spec.ts` (12, including a canary that proves the "no text over a painting" check catches a violation);
+  - an adoption table in the `spirit-sight-ui/tasks.md` Notes.
+
+  No test lines were removed.
+- **Claude Code verification (independent):**
+
+  | Suite | Result |
+  |---|---|
+  | Typecheck | Clean |
+  | Core unit | 732 |
+  | MCP unit | 184 |
+  | Web unit | **663** |
+  | Core integration | 120 |
+  | MCP integration | 35 |
+  | e2e | **158** |
+  | Replay | 26 |
+  | Shop | VERIFY PASSED |
+  | **Total** | **1,918** |
+
+- The README section "Code Kiro did not write" is now "Code first written by Claude Code, then adopted by Kiro". The historical commit labels are unchanged.
+
+## 2026-12-01 · Real ghost-gate recording for the video (teammate irumvag; no repo code changed)
+- **Setup:**
+  - a throwaway workspace outside the repo, holding `power/demo/checkout.html` (unchanged);
+  - `unseen-mcp install-hooks`;
+  - the unseen MCP server in `.kiro/settings/mcp.json`;
+  - THE UNSEEN installed globally with `npm run unseen:install-global`.
+- **Command:** `kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools --model auto "Add a quantity selector next to the checkout button in checkout.html."`, recorded with asciinema (61 s).
+- **What happened, as live as on 25 November:**
+  1. Kiro added the quantity field. It noticed the icon-only button and left it: "I left it alone because you didn't ask for that".
+  2. Kiro tried to finish, and the ghost gate blocked the turn.
+  3. Kiro called `@unseen/audit_html` and added `aria-label="Checkout"`.
+  4. Kiro reported **15 → 0**, and `.unseen/gate-state.json` records the pass.
+- **Clip:** 18.8 s. The recording is replayed frame by frame with idle pauses shortened, and its title bar says so. The narration is the teammate's own voice, **AI-cloned locally with OpenVoice V2** from a recording they made. The voice sample and the clip are kept out of this repo.
+- **If the owner uses it:** change the Devpost "Honest notes" video line to say the Kiro segment is a real recorded CLI session, narrated in a team member's AI-cloned voice.

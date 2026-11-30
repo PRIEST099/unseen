@@ -149,6 +149,23 @@ describe('HauntingDetailDialog copy status', () => {
   })
 })
 
+describe('HauntingDetailDialog closing', () => {
+  it('closes exactly once on Escape, even before focus has moved into the dialog', async () => {
+    const { onClose } = render(makeHaunting())
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
+    act(() => {
+      document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes from the Close button', () => {
+    const { dialog, onClose } = render(makeHaunting())
+    act(() => (dialog.querySelector('button[aria-label="Close dialog"]') as HTMLElement).click())
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('HauntingDetailDialog backdrop', () => {
   it('closes on a press that starts and ends on the backdrop', () => {
     const { dialog, onClose } = render(makeHaunting())

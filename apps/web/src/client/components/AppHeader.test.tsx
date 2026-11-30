@@ -15,8 +15,8 @@ let root: Root
 
 /** Shows the context values the rest of the app reads, so the test can see what the header changed. */
 function SoundProbe(): ReactElement {
-  const { ambientEnabled, soundEnabled } = useSound()
-  return <output data-ambient={String(ambientEnabled)} data-sound={String(soundEnabled)} />
+  const { ambientEnabled } = useSound()
+  return <output data-ambient={String(ambientEnabled)} />
 }
 
 function render(path: string): void {
@@ -77,7 +77,6 @@ describe('AppHeader sound toggle', () => {
     act(() => toggle?.click())
     expect(toggle?.getAttribute('aria-pressed')).toBe('true')
     expect(probe()?.dataset.ambient).toBe('true')
-    expect(probe()?.dataset.sound).toBe('true')
 
     act(() => toggle?.click())
     expect(toggle?.getAttribute('aria-pressed')).toBe('false')

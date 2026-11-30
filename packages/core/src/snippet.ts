@@ -11,5 +11,12 @@ export const SNIPPET_ELLIPSIS = '…'
  */
 export function clipSnippet(text: string, truncated = false, max: number = SNIPPET_MAX_CHARS): string {
   if (!truncated && text.length <= max) return text
-  return `${text.slice(0, max - SNIPPET_ELLIPSIS.length)}${SNIPPET_ELLIPSIS}`
+  let end = max - SNIPPET_ELLIPSIS.length
+  // Never cut between the two halves of a surrogate pair: a lone high surrogate is not valid text.
+  if (end > 0 && isHighSurrogate(text.charCodeAt(end - 1))) end -= 1
+  return `${text.slice(0, end)}${SNIPPET_ELLIPSIS}`
+}
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff
 }
