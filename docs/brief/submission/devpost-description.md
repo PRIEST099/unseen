@@ -60,7 +60,7 @@ You can open this audit yourself: it is the **kiro.dev** card in the replay edit
   - A `PreToolUse` guard blocks writes to the golden test expectations through the file tools and through shell commands that name the file, so the agent has to fix the code, not the test.
   - Other hooks cover typecheck on save, a shop verifier on save, spec → types drift, a test gate on Stop, a self-audit on save, and the ghost gate.
 - **Custom agents:** builder, reviewer, spec-writer, and a read-only auditor that can only read files and call THE UNSEEN's tools.
-- **A golden haunted shop.** "Hollow & Vine" has 30 golden counts (10 haunting types on 3 pages, 97 hauntings in all), checked by a verifier. An "exorcised" copy, fixed in source, scores 0 on every page.
+- **A golden haunted shop.** "Hollow & Vine" has 30 golden counts (10 haunting types on 3 pages, 97 hauntings in all; 90 are scored once overlapping hauntings on one element are counted once), checked by a verifier. An "exorcised" copy, fixed in source, scores 0 on every page.
 
 ## Challenges we ran into
 - **Kiro over-claimed success on our first haunted shop.** Most of the hauntings didn't fire. That is why the golden file and its guard exist.
@@ -78,7 +78,7 @@ You can open this audit yourself: it is the **kiro.dev** card in the replay edit
 - Kiro catching and fixing its own inaccessible button through the ghost gate, in a real session.
 - Night Shift catching, fixing and checking a planted regression in an unattended run, with no human approving anything along the way.
 - Testing THE UNSEEN on Kiro's own site. It exposed our false positives, Kiro fixed our detectors, and the final report on kiro.dev is short and usable: 4 findings, 2 confirmed barriers, each with a small suggested fix.
-- **1,855 automated tests,** including end-to-end tests that make the app pass its own audit on 12 routes (core 715 unit + 120 real-browser, MCP 184 unit + 35 integration, web 633 unit + 143 end-to-end + 25 replay-edition).
+- **1,888 automated tests,** including end-to-end tests that make the app pass its own audit on 12 routes (core 729 unit + 120 real-browser, MCP 184 unit + 35 integration, web 648 unit + 146 end-to-end + 26 replay-edition).
 
 ## What we learned
 - Specs plus independent review beat vibe coding for anything with correctness rules. Vibe mode was fast for the haunted demo shop, but it needed three fix runs and a golden file.

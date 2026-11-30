@@ -112,7 +112,7 @@ To see whether THE UNSEEN helps on a real, modern site, we audited Kiro's own ho
   - decorative `{ }` braces;
   - animations that already come with a text description.
 
-Kiro, which wrote THE UNSEEN's detectors, fixed them in two runs (52 and 53), each with a test page reproducing the patterns. Then it fixed review findings and audit speed in two more (53b and 53c). Our haunted demo shop still triggers exactly the same 97 hauntings, so nothing real was lost.
+Kiro, which wrote THE UNSEEN's detectors, fixed them in two runs (52 and 53), each with a test page reproducing the patterns. Then it fixed review findings and audit speed in two more (53b and 53c). Our haunted demo shop still triggers exactly the same 97 hauntings, so nothing real was lost. (Spirit Sight scores 90 of them: when two hauntings cover the same element, only the higher-precedence one is scored, as `hauntings.md` § Precedence sets out.)
 
 The audit also got faster. Click listeners now come from one browser query for the whole page plus a short lookup for each clickable element, instead of about 9,600 one-at-a-time queries. On kiro.dev that step went from 9.8 s to 0.2 s.
 
@@ -134,10 +134,10 @@ Test counts at submission:
 
 | Package | Tests |
 |---|---|
-| `packages/core` | 715 unit, 120 real-browser (Playwright) |
+| `packages/core` | 729 unit, 120 real-browser (Playwright) |
 | `packages/mcp` | 184 unit, 35 integration |
-| `apps/web` | 633 unit, 143 end-to-end (12-route self-audit included), 25 replay-edition |
-| **Total** | **1,855** |
+| `apps/web` | 648 unit, 146 end-to-end (12-route self-audit included), 26 replay-edition |
+| **Total** | **1,888** |
 
 Typecheck is clean.
 
