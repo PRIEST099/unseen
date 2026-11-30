@@ -1097,3 +1097,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   | **Total** | **1,888** |
 
   Update the README and Devpost counts once #4–#6 are merged.
+
+## 2026-11-30 · Credits for runs 56–57
+- The teammate's `/usage` shows 42.43 of 4,000 `kiroween26` bonus credits used, up from 27.82 after run 55. So runs 56 and 57 together used **14.61 credits**, and runs 55–57 used 42.43 in all.
