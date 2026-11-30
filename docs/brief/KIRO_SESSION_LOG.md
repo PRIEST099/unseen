@@ -1115,3 +1115,29 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
 ## 2026-11-30 · Runs 59–60 · started (teammate irumvag)
 - The team decided Kiro should take genuine ownership of the remaining Claude Code-written UI: the fix pass and the manor redesign. Kiro reviews it, rewrites where it disagrees and adopts the rest, as it did for tasks 5–16 in runs 19 and 22. The historical `fix-pass (Claude Code)` and `redesign (Claude Code)` commit labels stay as they are: they are an accurate record, and `main` is never rewritten.
+
+## 2026-12-01 · Runs 59 and 59b: Kiro adopts the UI fix pass
+- **Instruction:** `prompts/59-kiro-adopts-ui-fix-pass.md`.
+- **Kiro produced:** reviewed all 28 items and recorded a 28-row adoption table in the `spirit-sight-ui/tasks.md` Notes. It rewrote where it disagreed:
+  - `clipSnippet` could cut a surrogate pair; now fixed, with unit and property tests;
+  - the detail dialog closed twice on Escape;
+  - "1 hauntings" is now singular;
+  - the `soundEnabled` alias is removed;
+  - the `audit-source`/`seance` import cycle is broken;
+  - spec traceability is fixed (Req 13.2 and the 16.x criteria).
+
+  The removed test lines all belong to the deleted alias, a moved import, or a test name that described a check the code doesn't make.
+- **Over-claim caught:** Kiro reported "typecheck: clean". The root `npm run typecheck` failed, because the new test used ES2024 `String.isWellFormed`. **Run 59b** (`prompts/59b-typecheck-fix.md`) replaced it with a lone-surrogate helper plus a test for the helper, with no `lib` change.
+- **Claude Code verification (independent):**
+
+  | Suite | Result |
+  |---|---|
+  | Typecheck | Clean |
+  | Core unit | **732** |
+  | MCP unit | 184 |
+  | Web unit | **650** |
+  | Core integration | 120 |
+  | MCP integration | 35 |
+  | e2e | 146 |
+  | Replay | 26 |
+  | Shop | VERIFY PASSED |
