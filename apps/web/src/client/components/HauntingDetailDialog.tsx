@@ -1,7 +1,7 @@
 import { FocusTrap } from 'focus-trap-react'
 import type { Haunting } from '@the-unseen/core'
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { createPortal } from 'react-dom'
 import { hauntingDisplayName, SEVERITY_COLORS, SEVERITY_MEANING } from '../utils/haunting-display'
 import {
@@ -160,7 +160,8 @@ function CopyPromptButton({ prompt }: { prompt: string }): ReactElement {
  * offending HTML, suggested fix, related issues and a Kiro prompt. Focus is trapped while open and
  * starts on the dialog container, so a screen reader reads the dialog from its title down; the
  * container draws no extra focus ring because its border already marks it. Escape, the Close
- * button beside the title, or a press that starts and ends on the backdrop close it. The caller
+ * button beside the title, or a press that starts and ends on the backdrop close it (Escape is
+ * handled once, by the focus trap). The caller
  * returns focus to the trigger once `onClose` has unmounted this dialog.
  */
 export function HauntingDetailDialog({
@@ -170,11 +171,6 @@ export function HauntingDetailDialog({
   onClose,
   onPreviewFix,
 }: HauntingDetailDialogProps): ReactElement {
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== 'Escape') return
-    event.stopPropagation()
-    onClose()
-  }
   const prompt = buildKiroPrompt(haunting, elementLabel, auditedUrl)
   const backdrop = useBackdropDismiss(onClose)
 
@@ -208,7 +204,6 @@ export function HauntingDetailDialog({
           aria-labelledby="haunting-dialog-title"
           className="dialog haunting-dialog"
           tabIndex={-1}
-          onKeyDown={handleKeyDown}
         >
           <div className="dialog-header">
             <h2 id="haunting-dialog-title">{hauntingDisplayName(haunting.type)}</h2>

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import checkoutJson from '../../../samples/cursed-shop-checkout.json'
 import { SAMPLE_AUDIT } from '../test-support/audit-arbitraries'
 import { makeHaunting } from '../test-support/haunting-arbitraries'
-import { isClassifiedAudit } from './audit-source'
+import { isClassifiedAudit } from './classified-audit'
 import {
   boxesByNode,
   buildWalkModel,

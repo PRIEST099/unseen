@@ -30,15 +30,13 @@ describe('SoundProvider', () => {
   it('keeps ambient sound off by default', () => {
     act(() => root.render(<SoundProvider><Probe /></SoundProvider>))
     expect(latest?.ambientEnabled).toBe(false)
-    expect(latest?.soundEnabled).toBe(false)
   })
 
-  it('toggles ambient sound in memory, and soundEnabled mirrors it', () => {
+  it('toggles ambient sound in memory', () => {
     const stored = window.localStorage.length
     act(() => root.render(<SoundProvider><Probe /></SoundProvider>))
     act(() => latest?.toggleAmbient())
     expect(latest?.ambientEnabled).toBe(true)
-    expect(latest?.soundEnabled).toBe(true)
     act(() => latest?.toggleAmbient())
     expect(latest?.ambientEnabled).toBe(false)
     expect(window.localStorage.length).toBe(stored)
@@ -46,7 +44,7 @@ describe('SoundProvider', () => {
 
   it('exposes no other way to turn sound on (only the header calls toggleAmbient)', () => {
     act(() => root.render(<SoundProvider><Probe /></SoundProvider>))
-    expect(Object.keys(latest ?? {}).sort()).toEqual(['ambientEnabled', 'soundEnabled', 'toggleAmbient'])
+    expect(Object.keys(latest ?? {}).sort()).toEqual(['ambientEnabled', 'toggleAmbient'])
   })
 
   it('a fresh provider starts off again (nothing survives a reload)', () => {

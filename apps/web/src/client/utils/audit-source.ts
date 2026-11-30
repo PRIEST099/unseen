@@ -1,7 +1,6 @@
 import type { ClassifiedAudit } from '@the-unseen/core'
 import { siteLabel } from './audited-url'
-// seance.ts imports isClassifiedAudit from here; the cycle is safe because neither module
-// calls into the other while it is being evaluated, only later from functions.
+import { isClassifiedAudit, isRecord } from './classified-audit'
 import { describeJobError } from './seance'
 import { replayAssetUrl, replayConfig } from './replay-config'
 import type { ReplayConfig } from './replay-config'
@@ -15,27 +14,6 @@ export type AuditLoadResult =
   | { status: 'failed'; message: string }
 
 const NETWORK_MESSAGE = 'Could not reach the server. Check your connection and try again.'
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
-}
-
-/** Checks the fields the Spirit Sight view reads; the server is trusted for the rest of the shape. */
-export function isClassifiedAudit(value: unknown): value is ClassifiedAudit {
-  if (!isRecord(value) || !isRecord(value.raw)) return false
-  const { raw } = value
-  return (
-    Array.isArray(value.hauntings) &&
-    typeof value.score === 'number' &&
-    isRecord(value.countsByType) &&
-    Array.isArray(value.needsManualCheck) &&
-    typeof value.automatedCoverageNote === 'string' &&
-    typeof raw.auditedUrl === 'string' &&
-    Array.isArray(raw.axNodes) &&
-    Array.isArray(raw.boundingBoxes) &&
-    isRecord(raw.tabWalkResult)
-  )
-}
 
 export function auditEndpoint(source: AuditSource, config: ReplayConfig = replayConfig): string {
   if (config.replay) return replayAssetUrl(config, `${encodeURIComponent(source.id)}.json`)

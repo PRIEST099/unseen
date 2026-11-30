@@ -113,6 +113,7 @@ describe('takes form timing and wording', () => {
 describe('spiritSightOpenMessage', () => {
   it('keeps the audited wording outside a preview', () => {
     expect(spiritSightOpenMessage(48, 98)).toBe('Spirit Sight open: 48 hauntings, score 98')
+    expect(spiritSightOpenMessage(1, 15)).toBe('Spirit Sight open: 1 haunting, score 15')
   })
 
   it('says it is a preview and gives both scores during one', () => {

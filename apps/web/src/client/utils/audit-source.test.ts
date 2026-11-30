@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ClassifiedAudit } from '@the-unseen/core'
-import { auditEndpoint, fetchAudit, hostnameOf, isClassifiedAudit, parseAuditBody, screenshotEndpoint } from './audit-source'
+import { auditEndpoint, fetchAudit, hostnameOf, parseAuditBody, screenshotEndpoint } from './audit-source'
+import { isClassifiedAudit } from './classified-audit'
 
 const audit = {
   hauntings: [],

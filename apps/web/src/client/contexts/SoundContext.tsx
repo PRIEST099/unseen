@@ -10,17 +10,11 @@ type SoundContextValue = {
   ambientEnabled: boolean
   /** Flips `ambientEnabled`. Call it from the header Sound toggle only. */
   toggleAmbient: () => void
-  /**
-   * Read-only alias of `ambientEnabled`, kept for the readers that predate it (Spirit Sight's chimes
-   * and its opening whisper both follow the header toggle).
-   */
-  soundEnabled: boolean
 }
 
 const SoundContext = createContext<SoundContextValue>({
   ambientEnabled: false,
   toggleAmbient: () => undefined,
-  soundEnabled: false,
 })
 
 /** Sound is off by default and kept in memory only: never persisted (requirements 20.1, 20.7, 33.3). */
@@ -28,7 +22,7 @@ export function SoundProvider({ children }: { children: ReactNode }): ReactEleme
   const [ambientEnabled, setAmbientEnabled] = useState(false)
   const toggleAmbient = useCallback((): void => setAmbientEnabled((previous) => !previous), [])
   const value = useMemo<SoundContextValue>(
-    () => ({ ambientEnabled, toggleAmbient, soundEnabled: ambientEnabled }),
+    () => ({ ambientEnabled, toggleAmbient }),
     [ambientEnabled, toggleAmbient],
   )
   return <SoundContext.Provider value={value}>{children}</SoundContext.Provider>

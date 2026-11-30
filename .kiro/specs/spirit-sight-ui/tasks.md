@@ -270,6 +270,10 @@ The Spirit Sight UI is a React + Fastify web application that presents accessibi
       - The dialog displays the code snippet from `haunting.fix.codeSnippet` in a `<pre><code>` block
       - If the haunting has secondary hauntings, display them in a "Related issues" section
       - The dialog has a close button with `aria-label="Close dialog"`
+      - The dialog shows the persona line under an h3 "Who is affected" and the explanation under an h3 "What's wrong" (16.3)
+      - The dialog shows the offending HTML from `haunting.htmlSnippet`; a snippet core shortened (ending with "…") carries a note, and an empty snippet hides the section (16.5)
+      - A "Copy as Kiro prompt" button copies a fix request (page, element, problem, criteria, partial-or-whole HTML, suggested fix) and announces success or failure in a polite status that is announced again on every copy (16.7)
+      - A press that starts and ends on the backdrop closes the dialog; a drag that starts inside it, for example selecting code, does not (16.10)
       - The dialog implements a focus trap using `focus-trap-react` or equivalent
       - Pressing Escape closes the dialog and returns focus to the trigger button
       - Clicking the close button closes the dialog and returns focus to the trigger button
@@ -332,7 +336,7 @@ The Spirit Sight UI is a React + Fastify web application that presents accessibi
 **Drift from design**:
 - Task 1.0 (scaffold): `apps/web/tsconfig.server.json` adds `"rootDir": "src/server"` so `tsc -p tsconfig.server.json` emits `dist/server/main.js` (not `dist/server/src/server/main.js`), which the `start` script and the static-root path `../client` depend on. `tsconfig.client.json` `lib` adds `DOM.Iterable` alongside `ES2022` and `DOM`.
 - Task 1.0 (scaffold): additional devDependencies not named in the task AC but required to typecheck and run the scaffold: `@types/node`, `@types/react`, `@types/react-dom`, `jsdom` (vitest `environment: "jsdom"`), `pino-pretty` (dev logger transport in the design's `createServer`).
-- Task 1.0 (scaffold): version choices follow the design's stack (React 18, Vite 5, `@vitejs/plugin-react` 4) rather than the newest majors, and `vitest` is `^2.1.4` to match `packages/core`. `@playwright/test` is pinned to exact `1.65.1` to match `packages/core` and the Docker tag (requirement 24.2).
+- Task 1.0 (scaffold): version choices follow the design's stack (React 18, Vite 5, `@vitejs/plugin-react` 4) rather than the newest majors, and `vitest` is `^2.1.4` to match `packages/core`. `@playwright/test` is pinned to exact `1.65.1` to match `packages/core` and the Docker tag (requirement 13.2).
 - Task 1.0 (scaffold): `vitest.config.ts` adds `environmentMatchGlobs: [['src/server/**', 'node']]` so server tests run in Node while client tests use jsdom. `playwright.config.ts` also sets `testMatch`, `timeout: 240000`, `workers: 1`, `channel` (`UNSEEN_CHROMIUM_CHANNEL ?? 'chromium'`), `reuseExistingServer` and `webServer.timeout: 120000` per requirement 28.
 - Task 1.0 (scaffold): `tsconfig.json` overrides the base `module`/`moduleResolution` (`NodeNext`) with `ESNext`/`bundler` as specified. Server source must therefore write relative imports with explicit `.js` extensions (as in the design snippets) so the emitted ESM runs under Node.
 - Task 1.0 (scaffold): minimal stubs `src/client/main.tsx` (renders an `h1` in `main#main`) and `src/server/main.ts` (`export {}`) were added so both tsconfigs have inputs; tasks 1.3 and 1.5 replace them. Empty directories are kept with `.gitkeep` files (`src/client/{components,views,hooks,contexts}`, `src/server/{routes,jobs}`, `e2e`, `scripts`, `samples`).
@@ -523,3 +527,40 @@ The Spirit Sight UI is a React + Fastify web application that presents accessibi
 - **Marker legend.** The legend lists all ten hauntings. Shattered Order says it is listed in the sidebar and has no marker on the screenshot.
 - **Whisper haunting caption.** When one announcement is a stop for more than one haunting, the line lists each, comma-separated: `Haunting: A (Restless), B (Banished)`. The end-of-walk status adds `, N on haunted elements` only when N > 0.
 - **New e2e assertions:** `e2e/landing.spec.ts` checks the wordmark at 375×812. `e2e/whisper-walk.spec.ts` checks that Next haunting moves to the first stop, shows its caption, keeps the spoken text and leaves Previous haunting disabled at the first stop. No existing expectation was changed. The Spirit Sight Tab specs needed no change: they assert only that the skip link is the first Tab stop (it still is), and they start their Tab runs from a focused overlay button or inside the dialog.
+
+## Run 59: Kiro review and adoption of the Claude Code fix pass (2026-11-30)
+
+The 28-item UI fix list was applied by Claude Code in commits `e7e4421`, `99af49e` and `29a817f`. Kiro re-read each item against the current code (runs 50–58 built on it), the specs and the steering files. Verdicts: **rewritten** = Kiro changed the code or spec text, **strengthened** = Kiro added tests and left the code, **accepted** = unchanged, reason given. No test or expectation was deleted. Two assertions about the removed `soundEnabled` alias (item 21) went with it. The self-audit samples, the golden file and `packages/mcp` were not touched.
+
+| item | verdict | what changed or why it stands |
+|---|---|---|
+| 1 | accepted | `loading`, `tree` and `walking` now fire before their stage runs; `classifying` fires before `classify`. `progress.int.spec.ts` asserts the start order against the server timeline. |
+| 2 | accepted | `samples/.gitignore` is gone and the PNG and JPG files are committed, so a fresh clone has the guaranteed sample path. |
+| 3 | accepted | `sampleDisplayUrl` gives a relative `/cursed-shop/<page>` path, or `PUBLIC_BASE_URL` plus the path, and rejects an unusable base. Unit tests cover both and "never invents a domain". |
+| 4 | accepted | The hero was later rebuilt as the manor scene; the candle is `aria-hidden`, on-token, and its flicker is switched off under `prefers-reduced-motion` in `manor.css`. |
+| 5 | accepted | `score-band.ts` gives "98 / 100 · heavily haunted", never claims compliance (property-tested), and one visible explanation is the `aria-describedby` of every card. |
+| 6 | accepted | The wave leaves a 0.3 mist, the haunted filter and denser fog on The Fog nodes behind the 240 px band. `fog-canvas.test.ts` asserts painted pixels after the wave and that `clear()` removes them. |
+| 7 | accepted | Follows item 3. `siteLabel` shows the real host or "Cursed Shop (sample)". |
+| 8 | accepted | Browser-backed `*.int.test.ts` files run only through `vitest.int.config.ts` (single fork, 120 s timeouts), so `npm test` stays fast. The root `npm test` does not run `test:int`; it is run by hand. |
+| 9 | accepted | `backdrop-dismiss.ts` closes only on a press that starts and ends on the backdrop, with a hit-test for touch. Its tests and the dialog tests cover the drag case. |
+| 10 | accepted | The status message is cleared on each copy and rendered in a span keyed by the attempt, so every success is announced again. Unit-tested. |
+| 11 | accepted | Focus starts on the container as the design now says, and the container draws no second ring. |
+| 12 | strengthened | The h3 sections and the header Close were right. Added unit tests that Escape closes the detail dialog exactly once and that the Close button closes it. |
+| 13 | accepted | `KeyboardHelpDialog` uses the same backdrop structure and `useBackdropDismiss`. Its tests cover Escape, Close and the backdrop. |
+| 14 | rewritten | The renumbering left Docker as "Requirement 13" after 24, and this file still cited "requirement 24.2" for it. Moved the block to its numeric place (after 12) and corrected the reference to 13.2. Task 3.1 never gained the criteria for 16.3, 16.5, 16.7 and 16.10; added them. |
+| 15 | rewritten | `clipSnippet` could cut between the halves of a surrogate pair and leave a lone surrogate before the "…". It now backs up one unit. Added a unit test and a property test (well-formed in, well-formed out). A doc comment in `haunting-detail.ts` said the check also uses the length limit; the code checks only the ellipsis, so the comment and a test name were corrected. |
+| 16 | accepted | The reveal uses all of `placed` and `rendered` hides previewed ids, so preview, close, reopen, reset brings the overlay back. An e2e test covers that sequence. |
+| 17 | accepted | `exorcisedMessage` includes the remaining count, so consecutive messages differ even when the score saturates. Unit-tested. |
+| 18 | rewritten | The preview wording was right, but the audited form said "1 hauntings" for one haunting. Both forms now use `hauntingCount`. Added a test for the singular. |
+| 19 | accepted | Bounce easing drives transform only; the treatment fades out as the ecto outline fades in; opacity holds until 55% and then fades with ease-out. The reduced-motion form is a 100 ms fade. |
+| 20 | accepted | The preview slot is always rendered in the sidebar under the score (hint, then notice), so nothing moves when a preview starts. |
+| 21 | rewritten | `ambientEnabled` is set only by the header toggle and the drone follows it, as intended. Removed the `soundEnabled` alias from `SoundContext` ("kept for readers that predate it"); its single reader now uses `ambientEnabled`. Updated `SoundContext.test.tsx` and `AppHeader.test.tsx` to the smaller shape. `ambient-drone.spec.ts` and `whisper-walk.spec.ts` keep the no-AudioContext check. |
+| 22 | accepted | The drone subsection in design.md lists the real parameters, and task 3.3 cites 33.1–33.3, 19.6, 20.1, 20.5 and 20.7. |
+| 23 | accepted | `RESULT_TTL_MS` is 60 minutes (`store.test.ts` asserts it), and both places use the shared `SESSION_ENDED_MESSAGE`. |
+| 24 | accepted | A `retrying` phase gives a polite status line and a visible "Try another URL" during backoff. Covered by `seance.test.ts`. |
+| 25 | accepted | Cancel is a link home while pending or running; the step bar stays a recorded deviation (requirement 31.1). Limit: leaving does not cancel the server job, which finishes or is dropped on its own. |
+| 26 | accepted | `job-urls.ts` keeps the newest 20 jobs for 2 h in `localStorage` and ignores broken storage; an e2e test opens an expired job in a fresh page. |
+| 27 | accepted | The header omits the wordmark on `/`; `AppHeader.test.tsx` covers it. |
+| 28 | rewritten | The mapping to `failed` was right. Removed the import cycle it relied on: `audit-source.ts` and `seance.ts` imported each other behind a comment saying that was safe. `isClassifiedAudit` and `isRecord` now live in `utils/classified-audit.ts`; both modules and three test and support files import from there. Behaviour is unchanged. |
+
+Other changes in this pass: the `HERO_OVERLAPS` constant in `LandingView.tsx` sat between import statements and now follows them. `HauntingDetailDialog` no longer has its own Escape handler: focus-trap already closes it and both ran, so `onClose` was called twice.

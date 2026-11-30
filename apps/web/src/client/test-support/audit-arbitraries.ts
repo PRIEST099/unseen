@@ -1,7 +1,7 @@
 import type { ClassifiedAudit, Haunting, ManualCheckNode, WCAGCriterion } from '@the-unseen/core'
 import fc from 'fast-check'
 import sampleJson from '../../../samples/cursed-shop-index.json'
-import { isClassifiedAudit } from '../utils/audit-source'
+import { isClassifiedAudit } from '../utils/classified-audit'
 import { arbHaunting } from './haunting-arbitraries'
 
 const CRITERIA: readonly WCAGCriterion[] = [

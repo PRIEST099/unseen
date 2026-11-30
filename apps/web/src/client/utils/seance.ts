@@ -1,5 +1,5 @@
 import type { ClassifiedAudit } from '@the-unseen/core'
-import { isClassifiedAudit } from './audit-source'
+import { isClassifiedAudit } from './classified-audit'
 
 export const POLL_INTERVAL_MS = 500
 /** Retries after a failed poll (requirement 31.5) before the séance shows the error and a Retry button. */

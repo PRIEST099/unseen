@@ -113,7 +113,8 @@ function escapableNodeIds(audit: ClassifiedAudit): ReadonlySet<string> {
 
 export function SpiritSightView({ source, audit, basePath }: SpiritSightViewProps): ReactElement {
   const reducedMotion = useReducedMotion()
-  const { soundEnabled } = useSound()
+  // Spirit Sight's opening whisper follows the header Sound toggle only.
+  const { ambientEnabled: soundEnabled } = useSound()
 
   const [open, setOpen] = useState(false)
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(NO_IDS)

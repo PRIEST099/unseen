@@ -6,15 +6,15 @@ import heroManorSmall from '../assets/manor/hero-manor-768.webp'
 import { PaintingGhost } from '../components/PaintingGhost'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useFocusMain } from '../hooks/useFocusMain'
-
-/** Drawn over the bottom of the hero painting: the ghost in the painting keeps clear of both. */
-const HERO_OVERLAPS: readonly string[] = ['.hero-plaque', '.landing-candle']
 import { INVALID_URL_MESSAGE, parseAuditUrl, submitAudit } from '../utils/audit-api'
 import { rememberJobUrl } from '../utils/job-urls'
 import { SCORE_EXPLANATION, scoreBandLabel, scoreOutOf } from '../utils/score-band'
 import { fetchSamples } from '../utils/samples'
 import { LIVE_AUDITOR_LEAD, REPLAY_NOTICE, replayConfig } from '../utils/replay-config'
 import type { SampleMetadata } from '../utils/samples'
+
+/** Drawn over the bottom of the hero painting: the ghost in the painting keeps clear of both. */
+const HERO_OVERLAPS: readonly string[] = ['.hero-plaque', '.landing-candle']
 
 type SamplesState =
   | { status: 'loading' }
