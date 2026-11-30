@@ -1112,3 +1112,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   - no non-`fix:` line changed in the snapshot;
   - MCP integration **35/35** (it was 34/35);
   - the skip-link e2e tests that Kiro saw flake once in run 56 pass **15/15** in 5 repeats.
+
+## 2026-11-30 · Runs 59–60 · started (teammate irumvag)
+- The team decided Kiro should take genuine ownership of the remaining Claude Code-written UI: the fix pass and the manor redesign. Kiro reviews it, rewrites where it disagrees and adopts the rest, as it did for tasks 5–16 in runs 19 and 22. The historical `fix-pass (Claude Code)` and `redesign (Claude Code)` commit labels stay as they are: they are an accurate record, and `main` is never rewritten.
