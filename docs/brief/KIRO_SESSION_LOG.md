@@ -1170,3 +1170,18 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   | **Total** | **1,918** |
 
 - The README section "Code Kiro did not write" is now "Code first written by Claude Code, then adopted by Kiro". The historical commit labels are unchanged.
+
+## 2026-12-01 · Real ghost-gate recording for the video (teammate irumvag; no repo code changed)
+- **Setup:**
+  - a throwaway workspace outside the repo, holding `power/demo/checkout.html` (unchanged);
+  - `unseen-mcp install-hooks`;
+  - the unseen MCP server in `.kiro/settings/mcp.json`;
+  - THE UNSEEN installed globally with `npm run unseen:install-global`.
+- **Command:** `kiro-cli chat --v3 --no-interactive --trust-workspace --trust-all-tools --model auto "Add a quantity selector next to the checkout button in checkout.html."`, recorded with asciinema (61 s).
+- **What happened, as live as on 25 November:**
+  1. Kiro added the quantity field. It noticed the icon-only button and left it: "I left it alone because you didn't ask for that".
+  2. Kiro tried to finish, and the ghost gate blocked the turn.
+  3. Kiro called `@unseen/audit_html` and added `aria-label="Checkout"`.
+  4. Kiro reported **15 → 0**, and `.unseen/gate-state.json` records the pass.
+- **Clip:** 18.8 s. The recording is replayed frame by frame with idle pauses shortened, and its title bar says so. The narration is the teammate's own voice, **AI-cloned locally with OpenVoice V2** from a recording they made. The voice sample and the clip are kept out of this repo.
+- **If the owner uses it:** change the Devpost "Honest notes" video line to say the Kiro segment is a real recorded CLI session, narrated in a team member's AI-cloned voice.
