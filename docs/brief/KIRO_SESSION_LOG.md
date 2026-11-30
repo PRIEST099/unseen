@@ -1103,3 +1103,12 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
 ## 2026-11-30 · Run 58 · started (teammate irumvag)
 - The teammate's re-check of the suites run 56 never ran found MCP integration at **34/35**. The checkout summary snapshot failed because only its `fix:` lines carry run 56's new text. Run 58 updates that snapshot under a strict condition and adds the missing spec note.
+
+## 2026-11-30 · Run 58: run 56 follow-ups
+- **Kiro produced:**
+  - The MCP checkout summary snapshot is updated. Only the 5 `fix:` lines changed (2 Whispering Field, 3 Nameless Spirit) to run 56's new text.
+  - A dated note in `haunting-classifier/tasks.md` about the `classify` export.
+- **Claude Code verification:**
+  - no non-`fix:` line changed in the snapshot;
+  - MCP integration **35/35** (it was 34/35);
+  - the skip-link e2e tests that Kiro saw flake once in run 56 pass **15/15** in 5 repeats.
