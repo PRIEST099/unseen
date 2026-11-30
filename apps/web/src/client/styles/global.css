@@ -36,16 +36,22 @@ a {
 
 h1 {
   margin: 0 0 var(--space-4);
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   font-size: var(--text-display);
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: 0.03em;
   line-height: 1.1;
 }
 
 h2 {
   margin: var(--space-8) 0 var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-gilt-dim);
+  color: var(--color-candle);
+  font-family: var(--font-heading);
   font-size: var(--text-3xl);
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   line-height: 1.2;
 }
 
@@ -122,11 +128,20 @@ p {
 /* The wordmark links home (requirement 31.2). It is the only text in the header that is not a button. */
 .wordmark {
   margin-right: auto;
-  color: var(--color-bone);
-  font-size: var(--text-xl);
+  color: var(--color-candle);
+  font-family: var(--font-title);
+  font-size: var(--text-2xl);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-decoration: none;
+  text-shadow: 0 0 0.75rem color-mix(in srgb, var(--color-candle) 35%, transparent);
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .wordmark {
+    font-size: var(--text-lg);
+  }
 }
 
 .wordmark:hover {
@@ -148,7 +163,6 @@ p {
 
 .app-footer {
   padding: var(--space-6);
-  border-top: 1px solid var(--color-mist);
   color: var(--color-mist);
 }
 
@@ -158,10 +172,7 @@ p {
 
 /* Main content */
 .view {
-  flex: 1;
-  width: 100%;
   max-width: 72rem;
-  margin: 0 auto;
   padding: var(--space-8) var(--space-6);
 }
 

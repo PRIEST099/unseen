@@ -32,7 +32,7 @@ export function LensBanner({ lens }: { lens: Lens }): ReactElement {
       <img
         src={banner.src}
         srcSet={`${banner.small} ${banner.smallWidth}w, ${banner.src} ${banner.width}w`}
-        sizes="(max-width: 48rem) 100vw, 96rem"
+        sizes="(max-width: 48rem) 100vw, 72rem"
         width={banner.width}
         height={banner.height}
         alt=""

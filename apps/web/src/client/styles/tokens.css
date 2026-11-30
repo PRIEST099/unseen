@@ -21,6 +21,13 @@
   --color-ghost-bottom: #A8EBD3;
   --color-ghost-glow: #6FD3B0;
 
+  /* Ambient motion of the manor (all of it stops under prefers-reduced-motion) */
+  --motion-drift: 40s;
+  --motion-glow: 3.2s;
+  --motion-flicker: 2.4s;
+  --motion-breathe: 3.6s;
+  --motion-hover: 160ms;
+
   /* Type scale */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -43,7 +50,6 @@
 
   /* Fonts (self-hosted via @fontsource) */
   --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-title: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
   --font-heading: 'Cinzel', Georgia, serif;
   --font-flavor: 'IM Fell English', Georgia, serif;

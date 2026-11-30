@@ -564,3 +564,33 @@ The 28-item UI fix list was applied by Claude Code in commits `e7e4421`, `99af49
 | 28 | rewritten | The mapping to `failed` was right. Removed the import cycle it relied on: `audit-source.ts` and `seance.ts` imported each other behind a comment saying that was safe. `isClassifiedAudit` and `isRecord` now live in `utils/classified-audit.ts`; both modules and three test and support files import from there. Behaviour is unchanged. |
 
 Other changes in this pass: the `HERO_OVERLAPS` constant in `LandingView.tsx` sat between import statements and now follows them. `HauntingDetailDialog` no longer has its own Escape handler: focus-trap already closes it and both ran, so `onClose` was called twice.
+
+## Run 60: Kiro review and adoption of the Claude Code manor redesign (2026-11-30)
+
+Reviewed commits `1a4a76f` and `bb7d8bb` against the current files and `.kiro/steering/design-system.md`. The look is unchanged. Checks that came out clean: no raw colour outside `tokens.css`; fonts only from `@fontsource`; every `.painting` image is `alt=""` and carries no text; every ambient animation is switched off under `prefers-reduced-motion`; the global `:focus-visible` ring (3px ecto) covers every control, and the only two `outline: none` rules (`.dialog`, `.haunting-dialog`) are programmatic-focus containers that keep a border and whose controls keep the ring.
+
+Deviations from the spec and steering, recorded as drift:
+- `design-system.md` still described Cormorant Garamond and none of the manor tokens, the gilt frame, the solid-panels rule or the ambient motion. It was updated to match what ships (steering is the source of truth).
+- The manor animation durations (40s, 3.2s, 2.4s, 3.6s, 160ms) were inline literals, against "no ad-hoc animation durations". They are now `--motion-*` tokens and are listed in the steering motion table.
+- The Cormorant Garamond font and its `@fontsource` dependency were dead after the redesign (nothing resolved `--font-display`). Removed from `main.tsx`, `tokens.css`, `apps/web/package.json` and `package-lock.json` (the lockfile diff is removals only).
+- `assets/manor/README.md` stated the image generator as fact. It now says the model name comes from the commit record and cannot be verified, notes that the prompts are not in the repository, and says the owner must confirm the generating tool's terms allow publishing before the repository goes public. It also lists the four font packages with their SIL OFL 1.1 licence.
+
+| file | verdict | what changed or why it stands |
+|---|---|---|
+| `styles/manor.css` | rewritten | The gilt frame was written twice (`.painting`, `.stage-frame`) with five separate mobile width overrides. Both now share one rule driven by `--frame-width`. The `.wordmark` and `h1`/`h2` rules that only overrode `global.css` moved into `global.css`. A redundant `.view-daylight h1` colour and the `.spirit-stage` box-shadow reset were removed. The plaque's overlap is `--plaque-overlap`. Durations are `--motion-*` tokens. |
+| `styles/global.css` | rewritten | Dead declarations that `manor.css` overrode were removed (`.view` flex, width and margin; footer border; the old Cormorant `h1`). `h1`, `h2` and `.wordmark` now have one definition each. Cascade order is unchanged, since the moved rules are element or single-class selectors that no later rule outranks. |
+| `styles/tokens.css` | rewritten | Added `--motion-*`; removed `--font-display`. The daylight token set is accepted: each text colour is at least 5.2:1 on the parchment panels, as the commit states, and the self-audit passes on the Daylight routes. |
+| `styles/spirit-sight.css` | rewritten | Removed the `.spirit-stage` 1px mist box-shadow that `manor.css` always cancelled (the stage is always inside a `.stage-frame`). |
+| `components/LensBanner.tsx` | strengthened | `sizes` claimed a 96rem slot, but the view is at most 72rem wide, so it now says `72rem`. Component accepted otherwise: a small lookup table plus one decorative image is the simplest form. New `LensBanner.test.tsx` (13 tests): one `alt=""` image, no `tabindex`, nothing focusable, no text, ghost svg `aria-hidden`, width and height set, two srcset sizes, a different painting per lens. |
+| `views/LandingView.tsx` | accepted | Text is on the solid plaque, the painting is `alt=""`, the candle is `aria-hidden`, and the replay form and live form share one label. The new `manor.spec.ts` now checks the plaque and the painting. |
+| `views/NotFoundView.tsx` | accepted | Small and correct; the flavour line is decorative and the instruction is in plain text. |
+| `views/SeanceView.tsx` | accepted | Live regions stay mounted; the painting is decorative and the status text is in the panel beside it. |
+| `components/CorridorPainting.tsx` | accepted | Not in the list but read: same decorative pattern. Its corridor imports duplicate `LensBanner`'s, which stays because the two use different `sizes` and aspect ratios. |
+| `main.tsx` | rewritten | Dropped the Cormorant import. The remaining imports are the four families used. |
+| `assets/manor/README.md` | rewritten | Provenance and licence statement made accurate (see above); fonts section added. The images and font files themselves are kept. |
+| `.kiro/steering/design-system.md` | rewritten | Typefaces, type scale, manor tokens, solid-panels rule, gilt frame, daylight parchment, ambient motion rows and reduced-motion line now match the shipped theme. |
+| `e2e/manor.spec.ts` (new) | strengthened | 12 tests. On six routes, every visible word of the app's own UI is painted on a solid colour and not inside a `.painting` (the audited screenshot is excluded, since it is the audited site). A canary test proves the check catches text placed in a painting. On the four lens routes the banner is `alt=""`, loaded and free of controls, and no text rectangle overlaps its picture. The landing plaque is a solid colour stacked above the painting. |
+
+Not changed on purpose: the painting-ghost and ghost specs and styles, `body` damask with `background-attachment: fixed`, the per-lens `objectPosition` inline style (it is data per painting), and `packages/`, `power/`, the recorded samples and the golden file.
+
+Results with `UNSEEN_CHROMIUM_CHANNEL=chromium`: build and typecheck clean; `npm test` 732 + 184 + 663 passed; core integration 120 passed (the first run of this suite failed and a rerun passed 120/120 with no code change in `packages/`; the first failure's output was not kept, so the cause is unconfirmed); web e2e 158 passed; replay e2e 26 passed; cursed-shop verify passed.
