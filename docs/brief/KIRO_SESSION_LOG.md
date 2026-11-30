@@ -1100,3 +1100,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
 ## 2026-11-30 · Credits for runs 56–57
 - The teammate's `/usage` shows 42.43 of 4,000 `kiroween26` bonus credits used, up from 27.82 after run 55. So runs 56 and 57 together used **14.61 credits**, and runs 55–57 used 42.43 in all.
+
+## 2026-11-30 · Run 58 · started (teammate irumvag)
+- The teammate's re-check of the suites run 56 never ran found MCP integration at **34/35**. The checkout summary snapshot failed because only its `fix:` lines carry run 56's new text. Run 58 updates that snapshot under a strict condition and adds the missing spec note.
