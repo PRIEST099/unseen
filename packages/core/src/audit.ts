@@ -1,5 +1,6 @@
 import type { Browser, BrowserContext, Page } from 'playwright'
 import type {
+  AssetResolver,
   AuditOptions,
   AXNode,
   CollectionError,
@@ -403,20 +404,20 @@ export class OriginScopedPolicy implements SafeFetchPolicy {
  */
 export const STABLE_HTML_ORIGIN = 'http://audit-html.unseen.invalid'
 
-/** Serve `html` for `/` and `/index.html` on the synthetic origin; every other path is a 404 (relative subresources fail closed). */
-async function serveHtml(page: Page, html: string): Promise<void> {
+/** Serve `html` for `/` and `/index.html` on the synthetic origin. Other paths go to `resolveAsset`; with none, or no match, they are a 404. */
+async function serveHtml(page: Page, html: string, resolveAsset: AssetResolver | undefined): Promise<void> {
   await page.route(
     (url) => url.origin === STABLE_HTML_ORIGIN,
     async (route) => {
       const path = new URL(route.request().url()).pathname
       const found = path === '/' || path === '/index.html'
-      await route
-        .fulfill(
-          found
-            ? { status: 200, contentType: 'text/html; charset=utf-8', body: html }
-            : { status: 404, contentType: 'text/plain', body: '' }
-        )
-        .catch(() => undefined)
+      const asset = found ? undefined : await resolveAsset?.(path).catch(() => undefined)
+      const response = found
+        ? { status: 200, contentType: 'text/html; charset=utf-8', body: html }
+        : asset
+          ? { status: 200, contentType: asset.contentType, body: asset.body }
+          : { status: 404, contentType: 'text/plain', body: '' }
+      await route.fulfill(response).catch(() => undefined)
     }
   )
 }
@@ -428,7 +429,7 @@ export async function auditHtml(html: string, options: AuditOptions = {}): Promi
 
   const policy = new OriginScopedPolicy(STABLE_HTML_ORIGIN, selectPolicy(options))
   return auditUrlWithHooks(`${STABLE_HTML_ORIGIN}/`, { ...options, safeFetchPolicy: policy }, {
-    serve: (page) => serveHtml(page, html),
+    serve: (page) => serveHtml(page, html, options.resolveAsset),
     proxy: { servedAuthorities: [`${new URL(STABLE_HTML_ORIGIN).host}:80`] },
   })
 }

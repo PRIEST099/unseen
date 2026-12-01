@@ -1,0 +1,29 @@
+{
+  "name": "@the-unseen/action",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Pull-request audit for THE UNSEEN: audits changed HTML files and writes a Markdown report",
+  "bin": {
+    "unseen-pr-audit": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p . && node scripts/chmod-bin.mjs",
+    "typecheck": "npm run build -w @the-unseen/core && tsc -p . --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "npm run build -w @the-unseen/core && vitest --run",
+    "test:integration": "npm run build -w @the-unseen/core && npm run build && vitest --run --config vitest.int.config.ts"
+  },
+  "dependencies": {
+    "@the-unseen/core": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "fast-check": "^3.21.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4"
+  }
+}

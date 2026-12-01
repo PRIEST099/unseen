@@ -141,6 +141,31 @@ Test counts at submission:
 
 Typecheck is clean.
 
+## Pull-request comments
+`packages/action` audits the HTML files a pull request changes and keeps one comment on the PR with the hauntings it found: score, severity, WCAG criterion, element and suggested fix. The comment is updated on every push instead of duplicated. It is a first pass, not a verdict: automated checks find only about 30–40% of WCAG issues.
+
+```yaml
+# .github/workflows/unseen-pr-audit.yml
+on:
+  pull_request:
+    paths: ['**/*.html']
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: ./.github/actions/unseen-pr-audit
+        with:
+          min-severity: Restless   # Wraith, Restless or Banished
+          fail-on: ''              # for example Wraith, to fail the job
+```
+
+This repository's own demo workflow is [`.github/workflows/unseen-pr-audit.yml`](.github/workflows/unseen-pr-audit.yml). Details, the CLI and the security rules are in [`packages/action/README.md`](packages/action/README.md).
+
 ## Repo map
 | Path | What |
 |---|---|
@@ -148,6 +173,7 @@ Typecheck is clean.
 | `apps/web` | Fastify API plus the React app (Spirit Sight, walks, Daylight) |
 | `apps/cursed-shop` | "Hollow & Vine", a deliberately haunted demo storefront with golden expectations |
 | `packages/mcp`, `power/` | The MCP server and the Kiro Power |
+| `packages/action`, `.github/actions/` | The pull-request audit CLI and GitHub Action |
 | `.kiro/` | Steering, specs, hooks, agents and MCP settings |
 | `docs/brief/` | Product brief, the Kiro instruction queue, review notes and the run log |
 
@@ -169,6 +195,7 @@ To run the tests:
 npm run typecheck
 npm test                                 # unit tests, every workspace
 npm run test:integration -w @the-unseen/core
+npm run test:integration -w @the-unseen/action
 npm run e2e -w @the-unseen/web
 ```
 

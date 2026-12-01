@@ -140,6 +140,15 @@ These exemptions apply only when `packages/mcp` is running locally. Never apply 
 
 ---
 
+## Pull-request action (`packages/action`)
+
+The `unseen-pr-audit` CLI and its GitHub Action run on untrusted pull-request content. These rules are binding.
+
+- **Local files only.** It audits only `.html` files of the checked-out PR, served from the file's own directory on auditHtml's synthetic origin, with the restrictive safe-fetch policy plus that single origin (`OriginScopedPolicy`). It never fetches a URL taken from the PR. A changed-file path that is absolute, leaves the repo root, or resolves (after symlinks) outside it is skipped. Relative assets are read only from inside the file's directory, after symlink resolution.
+- **No elevated triggers or secrets.** The workflow uses `pull_request`, never `pull_request_target`. It uses no secret other than `GITHUB_TOKEN`, with `permissions: contents: read, pull-requests: write` and nothing more. On fork PRs the token cannot comment, so the job writes only the step summary and does not fail.
+- **Inert comment text.** The comment is built only from audit data. Every dynamic string (file path, element snippet, fix text) is escaped for Markdown and HTML, so a hostile page cannot inject links, mentions, tables or tags. The only raw HTML in the report is the hidden marker `<!-- the-unseen-pr-audit -->`, present exactly once.
+- **No raw errors.** An audit failure is reported by its error name, never with a stack, URL or message from the page.
+
 ## Error handling rules
 
 - Never include the raw URL, resolved IP, or internal stack trace in error responses returned to the client. Log them server-side only.

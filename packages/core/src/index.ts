@@ -29,6 +29,7 @@ export type {
 } from './classifier/types.js'
 export type { SpeechLine } from './classifier/types.js'
 export type {
+  AssetResolver,
   AuditOptions,
   OnProgressCallback,
   ProgressStage,
