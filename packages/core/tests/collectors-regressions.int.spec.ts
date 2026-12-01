@@ -280,19 +280,44 @@ test('findings 13/22: isFocusable is pinned directly, and an inert subtree holds
 })
 
 // Run 53b, item 2: whitespace-only text nodes are skipped before any visibility or clip check.
-test('run 53b: an aria-hidden svg with thousands of newline-separated rects is mapped in under 2 s with no timeout', async () => {
-  const rects = Array.from({ length: 800 }, (_, i) => `<rect x="${i % 50}" y="${i % 40}" width="1" height="1"/>`).join('\n')
-  const html = `<!doctype html><html lang="en"><head><title>svg</title></head><body><main><h1>x</h1>
-<svg aria-hidden="true" width="100" height="100">${'<g>\n'.repeat(80)}${rects}${'</g>\n'.repeat(80)}</svg></main></body></html>`
-  await withPage(pool, `${pages.baseUrl}/veiled-mapping.html`, async (page) => {
-    await page.setContent(html)
-    const axNodes = await collectAxTree(page)
-    const started = Date.now()
-    const { mapping, errors } = await buildDomAxMapping(page, axNodes)
-    expect(Date.now() - started).toBeLessThan(2000)
-    expect(errors).toEqual([])
-    const svg = mapping.find((m) => m.tagName === 'svg')
-    expect(svg).toBeDefined()
-    expect(svg!.hasVisibleText).toBe(false)
-  })
+// The regression was quadratic work in the number of text nodes, so the test asserts growth, not speed:
+// the same call is timed on a small SVG and on one 10x larger (rects and groups). Linear work gives a
+// ratio near 10, quadratic work near 100. The ceiling on the ratio (40) sits between the two and does not
+// depend on machine speed. The small time has a 5 ms floor so timer noise cannot inflate the ratio, and
+// each size takes the median of 3 runs. The absolute ceiling (10 s) only guards against a hang.
+const SVG_GROWTH_RATIO_LIMIT = 40
+const SVG_ABSOLUTE_LIMIT_MS = 10_000
+const SVG_SMALL_FLOOR_MS = 5
+
+const svgPage = (rectCount: number, groupCount: number): string => {
+  const rects = Array.from({ length: rectCount }, (_, i) => `<rect x="${i % 50}" y="${i % 40}" width="1" height="1"/>`).join('\n')
+  return `<!doctype html><html lang="en"><head><title>svg</title></head><body><main><h1>x</h1>
+<svg aria-hidden="true" width="100" height="100">${'<g>\n'.repeat(groupCount)}${rects}${'</g>\n'.repeat(groupCount)}</svg></main></body></html>`
+}
+
+test('run 53b: an aria-hidden svg with thousands of newline-separated rects is mapped in linear time with no timeout', async () => {
+  test.setTimeout(120_000)
+  const measure = async (html: string): Promise<number> => {
+    const times: number[] = []
+    await withPage(pool, `${pages.baseUrl}/veiled-mapping.html`, async (page) => {
+      await page.setContent(html)
+      const axNodes = await collectAxTree(page)
+      for (let run = 0; run < 3; run++) {
+        const started = performance.now()
+        const { mapping, errors } = await buildDomAxMapping(page, axNodes)
+        times.push(performance.now() - started)
+        expect(errors).toEqual([])
+        const svg = mapping.find((m) => m.tagName === 'svg')
+        expect(svg).toBeDefined()
+        expect(svg!.hasVisibleText).toBe(false)
+      }
+    })
+    return times.sort((a, b) => a - b)[1]!
+  }
+  const small = await measure(svgPage(80, 8))
+  const large = await measure(svgPage(800, 80))
+  const ratio = large / Math.max(small, SVG_SMALL_FLOOR_MS)
+  test.info().annotations.push({ type: 'svg-timing', description: `small ${small.toFixed(0)} ms, large ${large.toFixed(0)} ms, ratio ${ratio.toFixed(1)}` })
+  expect(large).toBeLessThan(SVG_ABSOLUTE_LIMIT_MS)
+  expect(ratio).toBeLessThan(SVG_GROWTH_RATIO_LIMIT)
 })
