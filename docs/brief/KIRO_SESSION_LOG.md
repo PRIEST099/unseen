@@ -1188,3 +1188,39 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
 
 ## 2026-12-01 · Run 61 · started (teammate irumvag)
 - The PR-comment GitHub Action from "What's next". Branched from `kiro/run-59-60-kiro-adopts` (PR #7).
+
+## 2026-12-01 · Run 61: pull-request comments (teammate irumvag)
+- **Instruction:** `prompts/61-pr-action.md`.
+- **Kiro produced:**
+  - the steering first: `structure.md`, plus the security rules in `security.md`;
+  - the `pr-action` spec, with 9 tasks ticked;
+  - `packages/action` (the `unseen-pr-audit` CLI);
+  - the composite action `.github/actions/unseen-pr-audit`;
+  - the demo workflow `unseen-pr-audit.yml`;
+  - an opt-in `resolveAsset` for core `auditHtml`, with a regression test.
+
+  Kiro noted that the action and workflow were only YAML-parsed, never run on GitHub.
+- **Claude Code verification (independent):**
+  - **Kiro's pasted report showed one unescaped `<div` line.** The real CLI output escapes every snippet. A hostile test page (`<script>`, `|`, `@everyone`, a `javascript:` link, a fake marker) came out inert, with the marker present exactly once.
+  - **Asset resolver:** it decodes the path, rejects NUL, does a realpath-and-symlink containment check, and caps the size.
+  - **Workflow:**
+    - it uses `pull_request`, with `contents: read` and `pull-requests: write`;
+    - every `${{ }}` value goes through `env`, never straight into `run:`;
+    - only the `github-actions[bot]` comment is edited;
+    - on fork PRs it writes the step summary only.
+  - **Suites:** typecheck is clean.
+
+    | Suite | Result |
+    |---|---|
+    | Core unit | 732 |
+    | MCP unit | 184 |
+    | Web unit | 663 |
+    | Action unit | **29** |
+    | Core integration | 121/123 |
+    | MCP integration | 35 |
+    | Action integration | **5** |
+    | e2e | 158 |
+    | Replay | 26 |
+    | Shop | VERIFY PASSED |
+
+  - **The 2 core integration failures are not from run 61.** They are `collectors-regressions` (2.76 s against a 2 s limit) and `determinism` (screenshot hash). Both also fail on the code **without** run 61's changes on this Intel Mac, and both passed in run 60's full run. They are timing and font-rendering flakiness, a candidate for a later Kiro run.
