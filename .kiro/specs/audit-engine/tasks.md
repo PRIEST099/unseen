@@ -165,7 +165,7 @@ Implement the browser automation pipeline in `packages/core/src/runner/` that ac
   - Call `auditUrl` twice on the same `apps/cursed-shop/index.html` fixture URL in sequence (not concurrently)
   - Null out both `auditedAt` fields (replace with `"__PLACEHOLDER__"`) and both `resourceUsage.responseTimings` arrays (replace with `[]`) before comparison
   - Assert `JSON.stringify(normalised1) === JSON.stringify(normalised2)` for all remaining fields
-  - Assert `screenshotPng` from both runs is byte-for-byte identical (direct string comparison)
+  - Assert `screenshotPng` from both runs has equal dimensions and differs only by raster rounding (≤5% of pixels, channel delta ≤2; see Notes, run 62)
   - Start the local file server once using a `beforeAll` fixture; shut it down in `afterAll`
   - Acceptance: test passes on two consecutive runs in the same environment
   - _Satisfies: Req 12.6_
@@ -253,3 +253,8 @@ Implement the browser automation pipeline in `packages/core/src/runner/` that ac
 ### Implementation notes (run 53c, listener collector speed)
 
 - **Deviation from the run 53c prompt: one subtree call instead of one call per element.** The prompt asked for `DOMDebugger.getEventListeners` per element with 32 calls in flight. Measured on a 5,000-element page with 300 listeners, the per-element form took about 3.8 s at concurrency 32 and at 128 (the browser answers each call serially, about 0.55 ms each), so it could not meet the 3 s guard. `collectEventListeners` now makes one `getEventListeners` call on `document` with `depth: -1` (each listener carries its `backendNodeId`), then resolves only the nodes with a pointer event type (`DOM.resolveNode` plus one `callFunctionOn` returning the index in the element list and the tag name), 32 at a time (`LISTENER_CONCURRENCY`), on the single CDP session. Signals are sorted by that index, so order, `tagName`, `eventTypes`, the node cap, `Runtime.releaseObject` and `cdp.detach()` in `finally` are unchanged. Per-node failures are still recorded as `CollectionError` with the `backendDOMNodeId`. Before: 12,125 ms. After: about 610 ms. Tests: `tests/collectors-performance.int.spec.ts`.
+
+### Implementation notes (run 62, flaky integration tests)
+
+- **Run 53b timing test now asserts growth, not speed.** `collectors-regressions.int.spec.ts` times `buildDomAxMapping` (median of 3) on an aria-hidden SVG of 80 rects/8 groups and on one of 800 rects/80 groups, and asserts large/small < 40 (linear is about 10, quadratic about 100). The small time has a 5 ms floor; the absolute guard is 10 s. Measured over `--repeat-each 5`: small 121-187 ms, large 1,059-1,393 ms, ratios 5.7, 7.9, 8.8, 9.7, 9.8. The old fixed 2,000 ms limit failed at 2,070 and 2,761 ms on the Intel Mac.
+- **Deviation from Req 12.6 (updated in requirements.md and design.md): `auditUrl` screenshots are compared by pixels, not bytes.** Decoded with `pngjs` (new devDependency of core) the two alternating hashes (`f2126a60…`, `58e06006…`) are both 1280×2525; 106,115 of 3,232,000 pixels differ (3.3%), largest channel delta 1, all in gradient and box-shadow regions of cursed-shop `index.html` (rows 200-599, 900, 1300-1499). It is raster rounding, not product state (no caret, animation or timer), so there is no pipeline cause to fix. Thresholds: at most 5% of pixels, channel delta at most 2, equal dimensions. The `auditHtml` byte-equality check is kept (stable in the runs). `UNSEEN_ALLOW_SCREENSHOT_DRIFT` is removed as unnecessary; the review-1 note that proposed it is a protected file and unchanged.

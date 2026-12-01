@@ -63,3 +63,4 @@ If credits arrive after about Nov 27, cut in this order:
 | 60 | `60-kiro-adopts-manor-redesign.md` (Kiro reviews, rewrites and adopts the Claude Code redesign) | auto | 20–40 | All suites green; steering matches what ships; adoption table |
 | 59b | `59b-typecheck-fix.md` (run 59 over-claimed a clean typecheck: `isWellFormed` in a test) | auto | ≤5 | Root `npm run typecheck` clean |
 | 61 | `61-pr-action.md` (a GitHub Action that comments hauntings on pull requests; new spec) | auto | 30–60 | All suites; the CLI report on the haunted and exorcised checkouts; workflow uses `pull_request` with least privilege |
+| 62 | `62-flaky-tests.md` (two flaky core integration tests: machine-independent timing; real screenshot-drift diagnosis) | auto | 10–25 | Both pass with `--repeat-each 5`; nothing weakened |

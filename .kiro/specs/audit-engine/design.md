@@ -101,6 +101,7 @@ Responsible for the full browser context lifecycle for one audit:
 5. For `auditHtml`: start a local in-process HTTP server (Node `http.createServer`) on a random available port, serve the HTML string at `/`, then call `page.goto('http://localhost:{port}/')`.
 6. Verify the response Content-Type is `text/html` or `application/xhtml+xml`; throw `NonHtmlContentError` otherwise.
 7. Take a full-page PNG screenshot: `page.screenshot({ fullPage: true, type: 'png' })`.
+   Determinism (Req 12.6): two screenshots of the same page have equal dimensions and differ by at most 5% of pixels with a channel delta of at most 2. Byte equality is guaranteed only for `auditHtml` of the tested page.
 8. Collect bounding boxes for all DOM nodes via a single `page.evaluate` call that iterates `document.querySelectorAll('*')` and reads `getBoundingClientRect()` plus the CDP `backendDOMNodeId` for each.
 9. Close the `BrowserContext` in a `finally` block regardless of outcome.
 

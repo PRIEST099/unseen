@@ -1224,3 +1224,20 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
     | Shop | VERIFY PASSED |
 
   - **The 2 core integration failures are not from run 61.** They are `collectors-regressions` (2.76 s against a 2 s limit) and `determinism` (screenshot hash). Both also fail on the code **without** run 61's changes on this Intel Mac, and both passed in run 60's full run. They are timing and font-rendering flakiness, a candidate for a later Kiro run.
+
+## 2026-12-01 · Run 62 · started (teammate irumvag)
+- Two flaky core integration tests found while verifying run 61. Branched from `kiro/run-61-pr-action` (PR #8).
+
+## 2026-12-01 · Run 62: the two flaky core tests
+- **Instruction:** `prompts/62-flaky-tests.md`.
+- **Timing test:** it now asserts growth, not speed. The large-to-small ratio must stay under 40; linear growth gives about 10, quadratic about 100. Kiro measured ratios of 5.7–9.8 over 5 runs. The 10 s hang guard stays.
+  - Kiro noted it did not run the old quadratic code to prove the new test fails on it.
+- **Screenshot test:** diagnosed with `pngjs`.
+  - **Measured:** 3.3% of pixels differ, by at most 1 channel step, in gradients and box shadows, not text. That is raster rounding.
+  - `auditUrl` now compares pixels: same size, at most 5% of pixels differing, each by at most 2. The thresholds are named constants with the measured values.
+  - `auditHtml` keeps byte equality.
+  - Req 12.6 and the design line are updated, and `UNSEEN_ALLOW_SCREENSHOT_DRIFT` is removed. `review-notes/audit-engine-review-1.md` still mentions that variable as history.
+- **Claude Code verification (Intel Mac where both tests had failed):**
+  - typecheck is clean;
+  - `collectors-regressions` and `determinism` with `--repeat-each 5`: **105/105**;
+  - core integration **123/123**, core unit 732.
