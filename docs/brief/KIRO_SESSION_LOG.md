@@ -1185,3 +1185,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
   4. Kiro reported **15 → 0**, and `.unseen/gate-state.json` records the pass.
 - **Clip:** 18.8 s. The recording is replayed frame by frame with idle pauses shortened, and its title bar says so. The narration is the teammate's own voice, **AI-cloned locally with OpenVoice V2** from a recording they made. The voice sample and the clip are kept out of this repo.
 - **If the owner uses it:** change the Devpost "Honest notes" video line to say the Kiro segment is a real recorded CLI session, narrated in a team member's AI-cloned voice.
+
+## 2026-12-01 · Run 61 · started (teammate irumvag)
+- The PR-comment GitHub Action from "What's next". Branched from `kiro/run-59-60-kiro-adopts` (PR #7).
