@@ -253,7 +253,11 @@ export type AuditOptions = {
   viewport?: { width: number; height: number } // default 1280×900
   onProgress?: OnProgressCallback // optional stage reporting; absent means no callbacks
   resourceLimits?: Partial<ResourceLimits> // page weight limits; absent fields keep the security.md defaults
+  resolveAsset?: AssetResolver // auditHtml only: answers relative subresources on the synthetic origin; absent means 404
 }
+
+/** Maps a request path on auditHtml's synthetic origin to a file body, or undefined for a 404. It must confine itself to its own directory. */
+export type AssetResolver = (pathname: string) => Promise<{ contentType: string; body: Buffer } | undefined>
 
 // Page weight limits enforced while the page loads
 export type ResourceLimits = {

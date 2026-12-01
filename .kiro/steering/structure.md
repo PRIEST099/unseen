@@ -80,6 +80,23 @@ packages/mcp/src/
 └── types.ts           # MCP tool input/output schemas (Zod)
 ```
 
+## `packages/action`
+
+The pull-request audit. A thin CLI (`unseen-pr-audit`) over `packages/core`, plus a composite GitHub Action. Spec: `.kiro/specs/pr-action/`.
+
+```
+packages/action/src/
+├── cli.ts             # entry point: arguments, files, exit code (I/O)
+├── audit-file.ts      # serves one changed file from its own directory and audits it (I/O)
+├── changed-files.ts   # pure: parse and filter the changed-file list
+├── report.ts          # pure: Markdown report with the hidden marker, escaping
+└── exit-code.ts       # pure: the --fail-on rule
+.github/actions/unseen-pr-audit/action.yml   # composite action: build, audit, create or update one comment
+.github/workflows/unseen-pr-audit.yml        # demo workflow (pull_request only)
+```
+
+The action package never launches a browser itself; it calls `auditHtmlAndClassify` from core. Report text is built only from audit data and is escaped (see `security.md`, "Pull-request action").
+
 ## `apps/web`
 
 One deployable unit: React SPA + Fastify API + Docker image.

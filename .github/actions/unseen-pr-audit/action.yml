@@ -1,0 +1,71 @@
+# Audits the HTML files a pull request changes with THE UNSEEN and keeps one comment up to date.
+# The calling job must check the repository out first (fetch-depth: 0, so the base commit is available)
+# and give the token `contents: read` and `pull-requests: write`. See packages/action/README.md.
+name: THE UNSEEN pull-request audit
+description: Audits changed HTML files and comments the hauntings on the pull request.
+
+inputs:
+  min-severity:
+    description: Lowest severity to show (Wraith, Restless or Banished).
+    default: Restless
+  fail-on:
+    description: Fail the job when a haunting at or above this severity exists. Empty never fails.
+    default: ''
+  comment:
+    description: Set to "false" to write only the step summary (used for fork pull requests, where the token cannot comment).
+    default: 'true'
+  github-token:
+    description: Token used to create or update the comment. GITHUB_TOKEN is enough.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+    - name: Install and build
+      shell: bash
+      run: |
+        npm ci
+        npx playwright install --with-deps chromium
+        npm run build -w @the-unseen/core -w @the-unseen/action
+    - name: List the changed files
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: git -c core.quotepath=off diff --name-only "$BASE_SHA...HEAD" > "$RUNNER_TEMP/unseen-changed-files.txt"
+    - name: Audit
+      id: audit
+      shell: bash
+      env:
+        MIN_SEVERITY: ${{ inputs.min-severity }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        args=(--root "$GITHUB_WORKSPACE" --changed-files "$RUNNER_TEMP/unseen-changed-files.txt" --min-severity "$MIN_SEVERITY")
+        if [ -n "$FAIL_ON" ]; then args+=(--fail-on "$FAIL_ON"); fi
+        status=0
+        node packages/action/dist/cli.js "${args[@]}" > "$RUNNER_TEMP/unseen-report.md" || status=$?
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+    - name: Create or update the comment
+      if: inputs.comment == 'true' && steps.audit.outputs.status != '2' && steps.audit.outputs.status != '3'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        marker='<!-- the-unseen-pr-audit -->'
+        id=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+          --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id" | sed -n 1p)
+        if [ -n "$id" ]; then
+          gh api --method PATCH "repos/$REPO/issues/comments/$id" -F body=@"$RUNNER_TEMP/unseen-report.md" > /dev/null
+        else
+          gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@"$RUNNER_TEMP/unseen-report.md" > /dev/null
+        fi
+    - name: Apply the exit code
+      shell: bash
+      env:
+        STATUS: ${{ steps.audit.outputs.status }}
+      run: exit "$STATUS"
