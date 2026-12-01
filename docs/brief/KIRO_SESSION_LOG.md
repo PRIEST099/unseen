@@ -1224,3 +1224,6 @@ Each entry below records the instruction sent to Kiro, the mode, the model, and 
     | Shop | VERIFY PASSED |
 
   - **The 2 core integration failures are not from run 61.** They are `collectors-regressions` (2.76 s against a 2 s limit) and `determinism` (screenshot hash). Both also fail on the code **without** run 61's changes on this Intel Mac, and both passed in run 60's full run. They are timing and font-rendering flakiness, a candidate for a later Kiro run.
+
+## 2026-12-01 · Run 62 · started (teammate irumvag)
+- Two flaky core integration tests found while verifying run 61. Branched from `kiro/run-61-pr-action` (PR #8).
